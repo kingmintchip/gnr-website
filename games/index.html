@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games | The G&amp;R Show</title>
+<meta name="description" content="Games and odd little web projects from The G&amp;R Show.">
+<meta property="og:title" content="Games | The G&amp;R Show">
+<meta property="og:description" content="Games and odd little web projects from The G&amp;R Show.">
+<meta property="og:image" content="https://gnrshow.com/assets/logo.png">
+<meta property="og:url" content="https://gnrshow.com/games/">
+<meta name="theme-color" content="#2b0d4e">
+<link rel="canonical" href="https://gnrshow.com/games/">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt="">The G&amp;R Show</a>
+  <nav aria-label="Main">
+    <a href="../live/">Live</a>
+    <a href="../games/" aria-current="page">Games</a>
+    <a href="../merch/">Merch</a>
+    <a href="../vods/">Membership</a>
+    <a href="../discord/">Discord</a>
+  </nav>
+</header>
+<main class="wrap page">
+  <h1>Games and other software</h1>
+  <p class="lead">Made by KingMintChip with a great deal of help from a computer.</p>
+  <div class="games">
+
+    <!-- To add a game: copy one <article> block, then change the art, name, text and link.
+         For a browser game you host here, put its files in games/your-game/ and link to "your-game/". -->
+
+    <article class="game">
+      <div class="art"><div class="dot"></div></div>
+      <div>
+        <h2>Consciousness Dot</h2>
+        <p>A dot that changes color with live random numbers from a quantum lab and two public randomness beacons. Inspired by the Global Consciousness Project. Whether it's reading humanity's mind is between you and the dot.</p>
+        <div class="row"><a class="btn" href="https://kingmintchip.github.io/GCP-Dot-replacement/">Look at the dot</a></div>
+      </div>
+    </article>
+
+    <article class="game">
+      <div class="art"><div class="days"><b id="heartbound">0</b><span>days</span></div></div>
+      <div>
+        <h2>Heartbound Counter</h2>
+        <p>Counts the time since the Heartbound Kickstarter ended on March 26, 2017. The original target was December 2017.</p>
+        <div class="row"><a class="btn" href="https://kingmintchip.github.io/heartbound-counter/">Check the clock</a></div>
+      </div>
+    </article>
+
+    <article class="game">
+      <div class="art"><div class="timer">25:00</div></div>
+      <div>
+        <h2>Focus Quest</h2>
+        <p>A focus timer that's secretly an incremental RPG. You do your work, your guy chops wood. In development, not playable yet.</p>
+      </div>
+    </article>
+
+  </div>
+</main>
+<script>
+  document.getElementById("heartbound").textContent =
+    Math.floor((Date.now() - Date.UTC(2017, 2, 26)) / 86400000).toLocaleString();
+</script>
+<footer>
+  <div class="wrap">
+    <nav aria-label="Elsewhere">
+      <a href="../youtube/">YouTube</a>
+      <a href="../rumble/">Rumble</a>
+      <a href="../tiktok/">TikTok</a>
+      <a href="../twitter/">Twitter</a>
+      <a href="../discord/">Discord</a>
+      <a href="../tea/">Discount tea, coffee and soap</a>
+    </nav>
+    <p>Satire, parody and commentary on things people chose to post publicly. The hosts exaggerate constantly and none of it should be taken literally. Don't contact or harass anyone we talk about.</p>
+  </div>
+</footer>
+</body>
+</html>
