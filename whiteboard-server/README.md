@@ -11,7 +11,6 @@ Settings to add in the Cloudflare dashboard, under the Worker's Settings > Varia
 | TOKEN_SECRET | Secret | Any long random string |
 | MOD_IDS | Text | Discord user IDs of the mods, separated by commas |
 | GUILD_ID | Text, optional | Only members of this Discord server can post |
-| MOD_WEBHOOK | Secret, optional | Discord webhook that announces images waiting for approval |
 
 In the Discord developer portal, add this redirect: `https://<worker address>/callback`
 

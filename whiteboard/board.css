@@ -3,15 +3,14 @@ body.wall [hidden] { display: none !important; }
 #view { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab; outline-offset: -4px; }
 #view.ink, #view.text { cursor: crosshair; }
 #view.dragging { cursor: grabbing; }
-#board { position: absolute; left: 0; top: 0; width: 6400px; height: 3600px; transform-origin: 0 0; background: #3a1a69 radial-gradient(#5a3792 4px, transparent 5px) 0 0 / 100px 100px; }
+#board { position: absolute; left: 0; top: 0; width: 40000px; height: 22500px; transform-origin: 0 0; background: #3a1a69 radial-gradient(#5a3792 4px, transparent 5px) 0 0 / 100px 100px; }
+#board.far { background: #3a1a69 radial-gradient(#5a3792 26px, transparent 30px) 0 0 / 800px 800px; }
 .it { position: absolute; user-select: none; -webkit-user-drag: none; }
 .it img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
 svg.it { overflow: visible; pointer-events: none; }
 svg.it path { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: stroke; }
 #view.ink .it, #view.text .it, #view.ink .it path { pointer-events: none; }
 .it.note { font-weight: 750; line-height: 1.1; white-space: pre-wrap; max-width: 2400px; overflow-wrap: anywhere; width: max-content; }
-.it.pending { opacity: 0.5; }
-.it.pending:not(svg) { outline: 8px dashed #ffe14a; outline-offset: 6px; }
 .it.sel:not(svg) { outline: 8px solid var(--cyan); outline-offset: 6px; opacity: 1; }
 svg.it.sel path { filter: drop-shadow(0 0 14px var(--cyan)); }
 .grip { position: absolute; width: 60px; height: 60px; background: var(--cyan); border: 8px solid var(--deep); border-radius: 50%; cursor: nwse-resize; transform: translate(-50%, -50%); }
@@ -38,9 +37,6 @@ svg.it.sel path { filter: drop-shadow(0 0 14px var(--cyan)); }
 #mod { position: fixed; z-index: 5; top: 0.75rem; right: 0.75rem; width: min(300px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 8rem); overflow-y: auto; background: var(--deep); border-radius: 14px; padding: 0.9rem; box-shadow: 0 0 0 2px var(--pink); font-size: 0.95rem; }
 #mod h2 { font-size: 1.1rem; margin: 1.1rem 0 0.5rem; }
 #mod h2:first-child { margin-top: 0; }
-#mod .q { display: grid; grid-template-columns: 84px 1fr; gap: 0.6rem; margin-bottom: 0.8rem; align-items: center; }
-#mod .q img { width: 84px; height: 84px; object-fit: contain; background: #000; }
-#mod .q b { overflow-wrap: anywhere; font-weight: 600; }
 #mod .row { margin: 0.4rem 0 0; gap: 0.4rem; }
 #mod p { color: var(--soft); overflow-wrap: anywhere; }
 body.hasmod #zoom { top: auto; bottom: 6rem; transform: none; }

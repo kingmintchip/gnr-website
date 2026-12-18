@@ -1,11 +1,11 @@
 // The G&R Show whiteboard, page side.
-//   ?stream=1   for OBS: no buttons, approved things only, new things appear after a delay
+//   ?stream=1   for OBS: no buttons, new things appear after a delay, and the view follows them
 //   ?wall=3     look back at an old wall
 (() => {
   const API = (window.WALL_API || "").replace(/\/$/, "");
   const PARAMS = new URLSearchParams(location.search);
   const STREAM = PARAMS.has("stream"), STREAM_DELAY = 10_000;
-  const W = 6400, H = 3600;
+  const W = 40000, H = 22500;
   const COLORS = { "#ffffff": "White", "#ff4fc0": "Pink", "#2ce8d6": "Cyan", "#ffe14a": "Yellow", "#ff6b4a": "Orange", "#7dff7a": "Green", "#1769c4": "Blue", "#000000": "Black" };
   const INK = [6, 14, 36], TEXT = [48, 90, 180];
   const MAX_FILE = 1_800_000;
@@ -35,10 +35,26 @@
   let moved = false;
   function paint() {
     board.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
+    board.classList.toggle("far", cam.z < 0.12);
     placePop();
+    queueCull();
   }
+  const viewBox = c => ({ x: -c.x / c.z, y: -c.y / c.z, w: innerWidth / c.z, h: innerHeight / c.z });
   const fitZoom = () => Math.min(innerWidth / W, innerHeight / H);
-  function fit() { cam.z = fitZoom(); cam.x = (innerWidth - W * cam.z) / 2; cam.y = (innerHeight - H * cam.z) / 2; paint(); }
+  function aim(b, lo, hi) {                                  // point the camera at a box
+    const z = Math.min(hi, Math.max(lo, Math.min(innerWidth / b.w, (innerHeight - (STREAM ? 0 : 150)) / b.h) * 0.86));
+    cam.z = z; cam.x = innerWidth / 2 - (b.x + b.w / 2) * z; cam.y = innerHeight / 2 - (b.y + b.h / 2) * z;
+    keepIn(); paint();
+  }
+  function contents() {
+    let x = Infinity, y = Infinity, X = -Infinity, Y = -Infinity;
+    for (const it of items.values()) { const b = boxOf(it); x = Math.min(x, b.x); y = Math.min(y, b.y); X = Math.max(X, b.x + b.w); Y = Math.max(Y, b.y + b.h); }
+    return x === Infinity ? null : { x, y, w: X - x, h: Y - y };
+  }
+  const middle = { x: W / 2 - 3200, y: H / 2 - 1800, w: 6400, h: 3600 };
+  const fit = () => aim(contents() || middle, fitZoom(), 0.6);
+  const newest = () => [...items.values()].reduce((a, b) => (!a || b.ts > a.ts || (b.ts === a.ts && b.seq > a.seq) ? b : a), null);
+  const around = it => { const b = boxOf(it), w = Math.max(3200, b.w * 1.6), h = Math.max(1800, b.h * 1.6); return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h }; };
   function zoomAt(px, py, f) {
     const z = Math.min(3, Math.max(fitZoom() * 0.8, cam.z * f));
     cam.x = px - (px - cam.x) * z / cam.z; cam.y = py - (py - cam.y) * z / cam.z; cam.z = z;
@@ -49,11 +65,42 @@
     cam.x = Math.min(innerWidth - m, Math.max(m - W * cam.z, cam.x));
     cam.y = Math.min(innerHeight - m, Math.max(m - H * cam.z, cam.y));
   }
+
+  /* Only what's on screen gets drawn, so a huge wall stays quick */
+  let culling = 0, alsoShow = null;
+  function queueCull() { if (!culling) culling = requestAnimationFrame(cull); }
+  function cull() {
+    culling = 0;
+    const boxes = [viewBox(cam)]; if (alsoShow) boxes.push(alsoShow);
+    const near = boxes.map(v => ({ x: v.x - v.w * 0.25, y: v.y - v.h * 0.25, X: v.x + v.w * 1.25, Y: v.y + v.h * 1.25 }));
+    for (const [id, n] of nodes) {
+      const b = boxOf(items.get(id));
+      const on = near.some(v => b.x < v.X && b.x + b.w > v.x && b.y < v.Y && b.y + b.h > v.y);
+      if (on === (n.style.display === "none")) n.style.display = on ? "" : "none";
+    }
+  }
   const toBoard = (px, py) => ({ x: (px - cam.x) / cam.z, y: (py - cam.y) / cam.z });
   const inside = p => p.x >= 0 && p.y >= 0 && p.x <= W && p.y <= H;
-  addEventListener("resize", () => { if (STREAM || !moved) fit(); else { keepIn(); paint(); } });
+  addEventListener("resize", () => { if (STREAM) fit(); else { keepIn(); paint(); } });
 
   /* ---------- drawing things ---------- */
+  const boxes = new WeakMap();                               // each thing's size, worked out once
+  function boxOf(it) {
+    let s = boxes.get(it.data);
+    if (it.kind === "image") s = { x: 0, y: 0, w: it.w, h: it.h };
+    else if (!s) {
+      if (it.kind === "ink") {
+        let x = 0, y = 0, X = 0, Y = 0; const p = it.data.p, t = it.data.s;
+        for (let i = 0; i < p.length; i += 2) { x = Math.min(x, p[i]); X = Math.max(X, p[i]); y = Math.min(y, p[i + 1]); Y = Math.max(Y, p[i + 1]); }
+        s = { x: x - t, y: y - t, w: X - x + 2 * t, h: Y - y + 2 * t };
+      } else {
+        const lines = it.data.text.split("\n"), z = it.data.s, wide = l => l.length * z * 0.62;
+        s = { x: 0, y: 0, w: Math.min(2400, Math.max(...lines.map(wide))), h: lines.reduce((h, l) => h + Math.ceil(Math.max(1, wide(l) / 2200)) * z * 1.1, 0) };
+      }
+      boxes.set(it.data, s);
+    }
+    return { x: it.x + s.x, y: it.y + s.y, w: s.w, h: s.h };
+  }
   const SVG = "http://www.w3.org/2000/svg";
   function pathOf(p) {
     if (p.length < 6) return `M${p[0]} ${p[1]}L${p[p.length - 2] + 0.1} ${p[p.length - 1]}`;
@@ -74,17 +121,18 @@
     if (!n) {
       if (it.kind === "ink") n = inkNode(it);
       else if (it.kind === "text") n = el("div", { textContent: it.data.text });
-      else n = el("div", {}, el("img", { src: it.src || `${API}/image/${it.id}`, alt: `Image posted by ${it.by}`, draggable: false }));
+      else n = el("div", {}, el("img", { src: it.src || `${API}/image/${it.id}`, alt: `Image posted by ${it.by}`, draggable: false, decoding: "async" }));
       n.dataset.id = it.id;
       nodes.set(it.id, n);
-      const after = [...board.children].find(c => c.dataset.id && (items.get(c.dataset.id)?.seq ?? 0) > it.seq);
-      board.insertBefore(n, after || null);
+      n.style.display = "none";                              // cull() shows it if it's in view
+      board.append(n);
     }
-    n.setAttribute("class", "it" + (it.kind === "text" ? " note" : "") + (it.pending ? " pending" : "") + (sel === it.id ? " sel" : ""));
+    n.setAttribute("class", "it" + (it.kind === "text" ? " note" : "") + (sel === it.id ? " sel" : ""));
     n.style.left = it.x + "px"; n.style.top = it.y + "px"; n.style.zIndex = it.seq;
     if (it.kind === "image") { n.style.width = it.w + "px"; n.style.height = it.h + "px"; }
     if (it.kind === "text") { n.style.color = it.data.c; n.style.fontSize = it.data.s + "px"; }
     if (sel === it.id) showGrip();
+    queueCull();
   }
   function drop(id) {
     if (sel === id) select(null);
@@ -114,8 +162,7 @@
     if (!it) return;
     nodes.get(id).classList.add("sel");
     showGrip();
-    pop.append(el("span", { textContent: (it.mine ? "Yours" : "By " + it.by) + (it.pending ? ", waiting for a mod to approve it" : "") }));
-    if (!past && me?.mod && it.pending) pop.append(btn("Approve", () => { net.send({ t: "approve", id }); select(null); }, "go"));
+    pop.append(el("span", { textContent: (it.mine ? "Yours" : "By " + it.by) }));
     if (canEdit(it)) pop.append(btn("Delete", () => { net.send({ t: "del", id }); select(null); }, "no"));
     if (!past && me?.mod && it.uid && !it.mine) {
       pop.append(btn("Clear everything of theirs", () => confirm(`Remove everything ${it.by} put on this wall?`) && net.send({ t: "clearUser", uid: it.uid })));
@@ -163,6 +210,7 @@
   $("zin").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1.4);
   $("zout").onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4);
   $("zfit").onclick = fit;
+  $("znew").onclick = () => { const it = newest(); if (it) aim(around(it), 0.05, 1); };
 
   /* ---------- pointer ---------- */
   const fingers = new Map();
@@ -321,15 +369,7 @@
     const on = !!(me?.mod && !past && !STREAM);
     modBox.hidden = !on; document.body.classList.toggle("hasmod", on);
     if (!on) return;
-    const wait = [...items.values()].filter(i => i.pending);
-    modBox.replaceChildren(el("h2", { textContent: wait.length ? `${wait.length} waiting for you` : "Nothing waiting" }));
-    for (const it of wait) {
-      const body = el("div", {}, el("b", { textContent: it.by }));
-      if (it.kind === "text") body.append(el("p", { textContent: it.data.text }));
-      body.append(el("div", { className: "row" }, btn("Approve", () => net.send({ t: "approve", id: it.id }), "go"), btn("Delete", () => net.send({ t: "del", id: it.id }), "no")));
-      const thumb = it.kind === "image" ? el("img", { src: it.src || `${API}/image/${it.id}`, alt: "Waiting image" }) : el("span", { textContent: "Text" });
-      modBox.append(el("div", { className: "q" }, thumb, body));
-    }
+    modBox.replaceChildren();
     modBox.append(el("h2", { textContent: "Wall " + wallNo }), el("div", { className: "row" },
       btn(frozen ? "Unfreeze" : "Freeze", () => net.send({ t: "freeze", on: !frozen }), frozen ? "go" : ""),
       btn("Save and start fresh", () => confirm("Put this wall in the archive and start a blank one?") && net.send({ t: "wipe", keep: true })),
@@ -346,13 +386,37 @@
     }
   }
 
+  /* ---------- the stream's camera ---------- */
+  let showing = false, lineup = [];
+  function glide(box, hi) {
+    alsoShow = viewBox(cam);
+    board.style.transition = "transform 1.6s ease-in-out";
+    aim(box, fitZoom(), hi);
+    setTimeout(() => { alsoShow = null; board.style.transition = ""; queueCull(); }, 1700);
+  }
+  function director() {                                      // newest post for a few seconds, then back out to everything
+    lineup = lineup.filter(id => items.has(id));
+    const id = lineup.pop(); lineup = lineup.slice(-3);
+    if (id) { showing = true; glide(around(items.get(id)), 1); }
+    else if (showing) { showing = false; glide(contents() || middle, 0.5); }
+  }
+  if (STREAM) setInterval(director, 6000);
+
+  let looked = false;
+  function firstLook() {                                     // start where the stuff is
+    if (looked && !STREAM) return;
+    looked = true;
+    const all = contents() || middle, z = Math.min(innerWidth / all.w, innerHeight / all.h) * 0.86;
+    if (STREAM || z > 0.07) fit(); else aim(around(newest()), 0.05, 1);
+  }
+
   /* ---------- the stream's delay ---------- */
   const held = new Map();
   function arrive(it, now = Date.now()) {
     if (STREAM && !items.has(it.id)) {
       const wait = it.ts + STREAM_DELAY - now;
       if (held.has(it.id) || wait > 0) {
-        if (!held.has(it.id)) setTimeout(() => { const h = held.get(it.id); held.delete(it.id); if (h) draw(h); }, wait);
+        if (!held.has(it.id)) setTimeout(() => { const h = held.get(it.id); held.delete(it.id); if (h) { draw(h); lineup.push(h.id); } }, wait);
         held.set(it.id, it);
         return;
       }
@@ -383,13 +447,15 @@
         clearAll(); held.clear();
         me = m.me; frozen = m.frozen; past = m.past; wallNo = m.wall;
         m.items.forEach(i => arrive(i, Date.now() + skew));
+        if (!m.more) firstLook();
         showWho(); showMod();
-      } else if (m.t === "put") { arrive(m.item, Date.now() + skew); showMod(); }
+      } else if (m.t === "more") { m.items.forEach(i => arrive(i, Date.now() + skew)); if (!m.more) firstLook(); }
+      else if (m.t === "put") { arrive(m.item, Date.now() + skew); showMod(); }
       else if (m.t === "gone") { m.ids.forEach(id => { held.delete(id); drop(id); }); showMod(); }
       else if (m.t === "frozen") { frozen = m.on; showWho(); showMod(); if (frozen && !me?.mod && !STREAM) { if (mode !== "hand") setMode("hand"); } }
       else if (m.t === "reset") { clearAll(); held.clear(); wallNo = m.wall; showMod(); if (!STREAM) toast("Fresh wall."); }
       else if (m.t === "mod") { info = m; showMod(); }
-      else if (m.t === "done") { settle(m.ref); if (m.pending) toast("A mod needs to approve that one. Only you can see it for now."); }
+      else if (m.t === "done") { settle(m.ref); }
       else if (m.t === "err") { settle(m.ref); toast(m.msg); }
     }
     connect();
@@ -401,7 +467,7 @@
         toast("Uploading.");
         try {
           const r = await (await fetch(`${API}/image?${new URLSearchParams(at)}`, { method: "POST", headers: { Authorization: "Bearer " + token }, body: blob })).json();
-          toast(r.error || (r.pending ? "Got it. A mod needs to approve it before anyone else sees it." : "It's up."));
+          toast(r.error || "It's up.");
         } catch { toast("The upload didn't go through. Try again."); }
       },
     };
@@ -417,8 +483,7 @@
     };
   })();
 
-  fit();
-  if (!STREAM && innerWidth < 700) zoomAt(innerWidth / 2, innerHeight / 2, 2.2), moved = false;
+  aim(middle, 0.16, 0.5);
   showWho();
   if (ERR) toast(ERR);
 })();

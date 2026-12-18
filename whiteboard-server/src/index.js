@@ -6,12 +6,11 @@ import { NOPE } from "./nope.js";
    DISCORD_CLIENT_SECRET  (secret) same place
    TOKEN_SECRET           (secret) any long random string
    MOD_IDS                Discord user IDs of the mods, separated by commas
-   GUILD_ID               optional: only members of this Discord server can post
-   MOD_WEBHOOK            (secret) optional: Discord webhook that announces images waiting for approval */
+   GUILD_ID               optional: only members of this Discord server can post */
 
-const W = 6400, H = 3600;                    // board size, 16:9 so it fits the stream
+const W = 40000, H = 22500;                  // board size (whiteboard/board.js has the same numbers)
 const MAX_IMAGE = 1_800_000;                 // bytes
-const PER_USER = 200, PER_USER_IMAGES = 12, TOTAL = 4000;
+const PER_USER = 200, PER_USER_IMAGES = 12, TOTAL = 6000;
 const COLORS = ["#ffffff", "#ff4fc0", "#2ce8d6", "#ffe14a", "#ff6b4a", "#7dff7a", "#1769c4", "#000000"];
 const MIN_ACCOUNT_DAYS = 7;
 const enc = new TextEncoder();
@@ -113,7 +112,7 @@ function hash(s) {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
   return h;
 }
-function needsReview(text) {
+function notAllowed(text) {
   if (/https?:|www\.|\b[\w-]+\.(com|net|org|gg|io|xyz|ru)\b/i.test(text) || /\d{3}.?\d{3}.?\d{4}/.test(text)) return true;
   const plain = text.toLowerCase().replace(/[013457@$]/g, c => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" }[c]));
   const words = plain.split(/\s+/).map(w => w.replace(/[^a-z]/g, ""));
@@ -127,7 +126,7 @@ export class Wall extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`
-      CREATE TABLE IF NOT EXISTS items (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, wall INTEGER, uid TEXT, name TEXT, kind TEXT, x INTEGER, y INTEGER, w INTEGER, h INTEGER, data TEXT, ok INTEGER, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS items (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, wall INTEGER, uid TEXT, name TEXT, kind TEXT, x INTEGER, y INTEGER, w INTEGER, h INTEGER, data TEXT, ts INTEGER);
       CREATE INDEX IF NOT EXISTS by_wall ON items (wall, uid);
       CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, bytes BLOB);
       CREATE TABLE IF NOT EXISTS bans (uid TEXT PRIMARY KEY, name TEXT);
@@ -143,13 +142,11 @@ export class Wall extends DurableObject {
   isMod(uid) { return !!uid && (this.env.MOD_IDS || "").split(",").map(s => s.trim()).includes(uid); }
   banned(uid) { return this.rows("SELECT 1 FROM bans WHERE uid=?", uid).length > 0; }
 
-  /* who may see what: pending things only go to their author and the mods, and only mods get user IDs */
+  /* only mods get user IDs */
   view(r, who) {
     const mine = !!who.uid && r.uid === who.uid;
-    if (!r.ok && !mine && !who.mod) return null;
     const o = { id: r.id, seq: r.seq, kind: r.kind, x: r.x, y: r.y, w: r.w, h: r.h, data: JSON.parse(r.data), by: r.name, ts: r.ts };
     if (mine) o.mine = true;
-    if (!r.ok) o.pending = true;
     if (who.mod) o.uid = r.uid;
     return o;
   }
@@ -160,7 +157,7 @@ export class Wall extends DurableObject {
       if (who?.ready && !who.past) fn(ws, who);
     }
   }
-  put(r) { this.all((ws, who) => { const v = this.view(r, who); if (v) this.send(ws, { t: "put", item: v }); }); }
+  put(r) { this.all((ws, who) => this.send(ws, { t: "put", item: this.view(r, who) })); }
   item(id) { return this.rows("SELECT * FROM items WHERE id=? AND wall=?", id, this.wall)[0]; }
   remove(rows) {
     for (const r of rows) {
@@ -191,8 +188,8 @@ export class Wall extends DurableObject {
     if (this.rows("SELECT COUNT(*) n FROM items WHERE wall=?", this.wall)[0].n >= TOTAL) return "The wall is full.";
     return null;
   }
-  insert(who, kind, x, y, w, h, data, ok, id = newId()) {
-    this.sql.exec("INSERT INTO items (id,wall,uid,name,kind,x,y,w,h,data,ok,ts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", id, this.wall, who.id, who.name, kind, x, y, w, h, JSON.stringify(data), ok ? 1 : 0, Date.now());
+  insert(who, kind, x, y, w, h, data, id = newId()) {
+    this.sql.exec("INSERT INTO items (id,wall,uid,name,kind,x,y,w,h,data,ts) VALUES (?,?,?,?,?,?,?,?,?,?,?)", id, this.wall, who.id, who.name, kind, x, y, w, h, JSON.stringify(data), Date.now());
     const r = this.item(id);
     this.put(r);
     return r;
@@ -205,14 +202,10 @@ export class Wall extends DurableObject {
     if (no) return { error: no };
     const w = num(at.w, 40, 2400) ?? 600, h = num(at.h, 20, 2400) ?? 400;
     const x = num(at.x, 0, W - 40) ?? 0, y = num(at.y, 0, H - 20) ?? 0;
-    const id = newId(), mod = this.isMod(who.id);
+    const id = newId();
     this.sql.exec("INSERT INTO images VALUES (?,?,?)", id, type, bytes);
-    this.insert(who, "image", x, y, w, h, {}, mod, id);
-    if (!mod && this.env.MOD_WEBHOOK) {
-      const n = this.rows("SELECT COUNT(*) n FROM items WHERE wall=? AND ok=0", this.wall)[0].n;
-      this.ctx.waitUntil(fetch(this.env.MOD_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: `${n} waiting for approval on the whiteboard: ${this.env.SITE}/whiteboard/`, allowed_mentions: { parse: [] } }) }).catch(() => {}));
-    }
-    return { ok: true, pending: !mod };
+    this.insert(who, "image", x, y, w, h, {}, id);
+    return { ok: true };
   }
   getImage(id) { return this.rows("SELECT type, bytes FROM images WHERE id=?", id)[0] || null; }
 
@@ -235,8 +228,10 @@ export class Wall extends DurableObject {
       who = { ready: true, past, uid: s?.id, name: s?.name, mod: !m.stream && this.isMod(s?.id) };
       if (m.stream) who.uid = undefined;
       ws.serializeAttachment(who);
-      const items = this.rows("SELECT * FROM items WHERE wall=? ORDER BY seq", past || now).map(r => this.view(r, who)).filter(Boolean);
-      this.send(ws, { t: "init", wall: past || now, past: !!past, me: s && !m.stream ? { name: s.name, mod: who.mod, banned: this.banned(s.id) } : null, badToken: !!m.token && !s, frozen: this.frozen, items, now: Date.now() });
+      const items = this.rows("SELECT * FROM items WHERE wall=? ORDER BY seq", past || now).map(r => this.view(r, who));
+      const first = items.splice(0, 150);          // big walls go out in pieces
+      this.send(ws, { t: "init", wall: past || now, past: !!past, me: s && !m.stream ? { name: s.name, mod: who.mod, banned: this.banned(s.id) } : null, badToken: !!m.token && !s, frozen: this.frozen, items: first, more: items.length > 0, now: Date.now() });
+      while (items.length) this.send(ws, { t: "more", items: items.splice(0, 150), more: items.length > 0 });
       if (who.mod) this.send(ws, this.modInfo());
       return;
     }
@@ -246,7 +241,7 @@ export class Wall extends DurableObject {
     if (m.t === "add") {
       const i = m.item || {}, x = num(i.x, 0, W), y = num(i.y, 0, H), d = i.data || {};
       if (x === null || y === null || !COLORS.includes(d.c)) return err("That didn't work.");
-      let data, w = 0, h = 0, ok = true;
+      let data;
       if (i.kind === "ink") {
         if (!Array.isArray(d.p) || d.p.length < 2 || d.p.length > 1200 || d.p.length % 2) return err("That line is too long.");
         const p = d.p.map((v, k) => num(v, k % 2 ? -y : -x, k % 2 ? H - y : W - x));
@@ -256,12 +251,12 @@ export class Wall extends DurableObject {
         const text = String(d.text || "").replace(/\s+\n/g, "\n").trim().slice(0, 280);
         if (!text) return;
         data = { c: d.c, s: [48, 90, 180].includes(d.s) ? d.s : 90, text };
-        ok = who.mod || !needsReview(text);
+        if (!who.mod && notAllowed(text)) return err("Links, phone numbers and slurs don't go on the wall.");
       } else return;
       const no = this.blocked(who.uid, i.kind);
       if (no) return err(no);
-      this.insert(user, i.kind, x, y, w, h, data, ok);
-      this.send(ws, { t: "done", ref: m.ref, pending: !ok });
+      this.insert(user, i.kind, x, y, 0, 0, data);
+      this.send(ws, { t: "done", ref: m.ref });
       return;
     }
 
@@ -279,11 +274,7 @@ export class Wall extends DurableObject {
     }
 
     if (!who.mod || !this.isMod(who.uid)) return;
-    if (m.t === "approve") {
-      this.sql.exec("UPDATE items SET ok=1, ts=? WHERE id=? AND wall=?", Date.now(), String(m.id), this.wall);
-      const r = this.item(String(m.id));
-      if (r) this.put(r);
-    } else if (m.t === "clearUser" || m.t === "ban") {
+    if (m.t === "clearUser" || m.t === "ban") {
       const uid = String(m.uid);
       if (this.isMod(uid)) return err("That person is a mod.");
       const theirs = this.rows("SELECT * FROM items WHERE wall=? AND uid=?", this.wall, uid);
@@ -298,7 +289,6 @@ export class Wall extends DurableObject {
       this.all(s => this.send(s, { t: "frozen", on: !!m.on }));
     } else if (m.t === "wipe") {
       const old = this.wall;
-      this.remove(this.rows("SELECT * FROM items WHERE wall=? AND ok=0", old));        // unapproved things are never kept
       if (m.keep) this.sql.exec("INSERT OR REPLACE INTO walls VALUES (?,?)", old, Date.now());
       else this.remove(this.rows("SELECT * FROM items WHERE wall=?", old));
       this.setMeta("wall", old + 1);
