@@ -65,7 +65,10 @@ export default {
       if (!me.id) return back("error=login");
       const born = Number(BigInt(me.id) >> 22n) + 1420070400000;
       if (Date.now() - born < MIN_ACCOUNT_DAYS * 864e5) return back("error=new");
-      if (env.GUILD_ID && !(await fetch(`https://discord.com/api/users/@me/guilds/${env.GUILD_ID}/member`, auth)).ok) return back("error=member");
+      if (env.GUILD_ID) {
+        const r = await fetch(`https://discord.com/api/users/@me/guilds/${env.GUILD_ID}/member`, auth);
+        if (!r.ok || (await r.json()).pending) return back("error=member");       // pending = not let in yet
+      }
       const token = await sign(env, { use: "session", id: me.id, name: (me.global_name || me.username).slice(0, 32), exp: Date.now() + 30 * 864e5 });
       return back("token=" + token);
     }
