@@ -175,6 +175,8 @@ footer p { max-width: 75ch; }
   .censor.hit { animation: none; background: var(--pink); }
 }
 
+.lead.quote { color: var(--text); font-size: 1.35rem; line-height: 1.4; max-width: 44ch; }
+
 /* Blue Rudi */
 .rudi-launch[hidden], .rudi-panel[hidden], .rudi-quick[hidden] { display: none; }
 .rudi-launch {

@@ -1,0 +1,16 @@
+# The G&R Show whiteboard server (Cloudflare Workers, free plan)
+name = "gnr-wall"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+keep_vars = true            # settings added in the Cloudflare dashboard survive a deploy
+
+[vars]
+SITE = "https://gnrshow.com"
+
+[[durable_objects.bindings]]
+name = "WALL"
+class_name = "Wall"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Wall"]

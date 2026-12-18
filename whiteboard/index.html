@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The wall | The G&amp;R Show</title>
+<meta name="description" content="One giant whiteboard. Everybody draws on it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b0d4e">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="board.css">
+</head>
+<body class="wall">
+<div id="view" aria-label="Whiteboard. Drag to move around, scroll to zoom." tabindex="0">
+  <div id="board"></div>
+</div>
+
+<header class="bar ui" id="top">
+  <a class="brand" href="../"><img src="../assets/logo.png" alt="">The G&amp;R Show</a>
+  <span id="who"></span>
+</header>
+
+<div class="bar ui" id="tools" role="toolbar" aria-label="Drawing tools">
+  <div class="set" id="modes">
+    <button type="button" data-mode="hand" aria-pressed="true">Move</button>
+    <button type="button" data-mode="ink" aria-pressed="false">Draw</button>
+    <button type="button" data-mode="text" aria-pressed="false">Text</button>
+    <button type="button" id="pickimg">Image</button>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+  </div>
+  <div class="set" id="colors" role="group" aria-label="Color"></div>
+  <div class="set" id="sizes" role="group" aria-label="Size">
+    <button type="button" data-size="0" aria-label="Small" aria-pressed="false"><i style="width:6px;height:6px"></i></button>
+    <button type="button" data-size="1" aria-label="Medium" aria-pressed="true"><i style="width:12px;height:12px"></i></button>
+    <button type="button" data-size="2" aria-label="Large" aria-pressed="false"><i style="width:20px;height:20px"></i></button>
+  </div>
+</div>
+
+<div class="bar ui" id="zoom">
+  <button type="button" id="zin" aria-label="Zoom in">+</button>
+  <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+  <button type="button" id="zfit">Fit</button>
+</div>
+
+<div class="ui" id="pop" hidden></div>
+<aside class="ui" id="mod" hidden aria-label="Mod panel"></aside>
+<p id="toast" role="status"></p>
+
+<script src="config.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
