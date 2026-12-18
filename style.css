@@ -215,3 +215,6 @@ footer p { max-width: 75ch; }
 .rudi-panel header :focus-visible { outline-color: #fff; }
 .rudi-note { padding: 0.5rem 0.9rem 0.7rem; font-size: 0.8rem; color: #64547e; }
 .game .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rudi-panel header .rudi-call { margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--cyan); color: #12042a; font: inherit; font-weight: 700; cursor: pointer; }
+.rudi-panel header .rudi-call:disabled { opacity: .7; cursor: default; }
+.rudi-panel header .rudi-call + .rudi-x { margin-left: 0; }

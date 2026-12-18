@@ -1,0 +1,15 @@
+/* Blue Rudi on a call: he stands on the page, and the bar holds the controls */
+.rc { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; font-size: 16px; line-height: 1.4; }
+.rc[hidden], .rc [hidden] { display: none; }
+.rc canvas { position: absolute; left: 0; top: 0; width: 320px; aspect-ratio: 240 / 270; image-rendering: pixelated; }
+.rc-grab { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rc-grab.held { cursor: grabbing; }
+.rc-balloon { position: absolute; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100vw - 24px)); margin: 0; padding: 10px 14px; background: #fffbd1; color: #16101f; border: 2px solid #16101f; border-radius: 10px; }
+.rc-balloon::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -13px; width: 14px; height: 13px; background: #16101f; clip-path: polygon(0 0, 100% 0, 30% 100%); }
+.rc-bar { position: absolute; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 24px)); pointer-events: auto; display: grid; gap: 8px; padding: 12px; background: var(--deep); color: var(--text); border: 2px solid var(--raise); border-radius: 12px; }
+.rc-bar form, .rc-bar div { display: flex; gap: 8px; align-items: center; }
+.rc-bar input { flex: 1; } .rc-bar input, .rc-bar select, .rc-bar button { min-width: 0; min-height: 44px; margin: 0; border: 0; border-radius: 8px; padding: 0 12px; font: inherit; background: var(--raise); color: var(--text); }
+.rc-bar input::placeholder { color: var(--soft); opacity: 1; }
+.rc-bar button { cursor: pointer; font-weight: 650; white-space: nowrap; } .rc-bar button[type=submit] { background: var(--cyan); color: #12042a; } .rc-bar .rc-end { background: #c21a3f; color: #fff; margin-left: auto; }
+.rc :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 600px) { .rc canvas { width: 250px; } .rc-bar { right: 12px; bottom: 12px; } }

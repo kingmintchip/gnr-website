@@ -303,8 +303,10 @@
     ...["Where is my order?", "Reset my password", "Talk to a human"].map(t => el("button", { type: "button", textContent: t, onclick: () => send(t) })));
   const close = el("button", { type: "button", className: "rudi-x", textContent: "\u00d7" });
   close.setAttribute("aria-label", "Close chat");
+  const call = el("button", { type: "button", className: "rudi-call", textContent: "Call" });
+  call.setAttribute("aria-label", "Call Blue Rudi");
   const panel = el("section", { className: "rudi-panel", hidden: true, id: "rudi-panel" },
-    el("header", {}, face(""), el("div", {}, el("strong", { textContent: "Blue Rudi" }), el("span", { textContent: "Playing " + pick(GAMES) })), close),
+    el("header", {}, face(""), el("div", {}, el("strong", { textContent: "Blue Rudi" }), el("span", { textContent: "Playing " + pick(GAMES) })), call, close),
     log, quick, form,
     el("p", { className: "rudi-note", textContent: "Not actual support. He's a bot, and nothing you type leaves this page." }));
   panel.setAttribute("aria-label", "Blue Rudi chat");
@@ -348,6 +350,39 @@
   launch.addEventListener("click", () => toggle(true));
   close.addEventListener("click", () => toggle(false));
   panel.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+
+  /* ---------- calling him: the 3D Rudi, downloaded only when somebody presses Call ---------- */
+  let audio, ringing = false;
+  function ring() {
+    for (const at of [0, 0.5]) for (const f of [440, 480]) {
+      const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, t); g.gain.setValueAtTime(0, t + 0.35);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.36);
+    }
+  }
+  call.addEventListener("click", async () => {
+    if (ringing) return;
+    ringing = true; call.textContent = "Ringing"; call.disabled = true;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); ring(); } catch { audio = null; }
+    try {
+      const [line3d] = await Promise.all([import(BASE + "rudi3d/call.js"), new Promise(r => setTimeout(r, 1100))]);
+      if (panel.hidden) return;                                  // closed the chat while it rang
+      const began = Date.now();
+      panel.hidden = true; launch.hidden = true;
+      await line3d.answer({
+        hear(text) { const a = reply(text); quick.hidden = true; say(text, "you"); say(a, "him"); return a; },
+        line() { return (Math.random() < 0.5 && invent("")) || pick(LINES); },
+        ended() {
+          toggle(true);
+          const s = Math.round((Date.now() - began) / 1000);
+          say("Call ended. " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"), "wait");
+        }
+      }, audio);
+    } catch (e) {
+      console.warn(e);
+      if (!panel.hidden || launch.hidden) { toggle(true); say("The call didn't go through. Your browser may not be able to show 3D. I'm still here in the chat.", "him"); }
+    } finally { ringing = false; call.textContent = "Call"; call.disabled = false; }
+  });
 
   // A link to gnrshow.com/#rudi opens him straight away
   if (location.hash === "#rudi") toggle(true);
