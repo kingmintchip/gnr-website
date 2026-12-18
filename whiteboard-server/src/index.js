@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { NOPE } from "./nope.js";
+import { NOPE, CORE } from "./nope.js";
 
 /* Settings, added in the Cloudflare dashboard:
    DISCORD_CLIENT_ID      from the Discord developer portal
@@ -117,6 +117,8 @@ function notAllowed(text) {
   const plain = text.toLowerCase().replace(/[013457@$]/g, c => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" }[c]));
   const words = plain.split(/\s+/).map(w => w.replace(/[^a-z]/g, ""));
   words.push(plain.replace(/[^a-z]/g, ""));
+  words.push(...words.map(w => w.replace(/([aeiou])\1+/g, "$1")));       // stretched-out vowels
+  if (words.some(w => CORE.sizes.some(n => { for (let i = 0; i + n <= w.length; i++) if (CORE.set.has(hash(w.slice(i, i + n)))) return true; return false; }))) return true;
   return words.some(w => { const q = w.replace(/(.)\1+/g, "$1"); return [w, w.replace(/s$/, ""), q, q.replace(/s$/, "")].some(x => NOPE.has(hash(x))); });
 }
 
@@ -251,7 +253,7 @@ export class Wall extends DurableObject {
         const text = String(d.text || "").replace(/\s+\n/g, "\n").trim().slice(0, 280);
         if (!text) return;
         data = { c: d.c, s: [48, 90, 180].includes(d.s) ? d.s : 90, text };
-        if (!who.mod && notAllowed(text)) return err("Links, phone numbers and slurs don't go on the wall.");
+        if (!who.mod && notAllowed(text)) return err("Slurs, links and phone numbers don't go on the wall.");
       } else return;
       const no = this.blocked(who.uid, i.kind);
       if (no) return err(no);
