@@ -120,9 +120,6 @@ section { padding-block: 4.5rem; }
 .videos .stack a { display: grid; grid-template-columns: 46% 1fr; gap: 1rem; align-items: center; }
 .videos .stack h3 { font-size: 1rem; font-stretch: 100%; }
 
-.hosts { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.5rem; }
-.hosts p { margin-top: 0.6rem; color: var(--soft); }
-
 .support { display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center; }
 .support > img { width: clamp(150px, 24vw, 290px); }
 .offers { list-style: none; margin: 1.75rem 0 0; padding: 0; border-top: 2px solid var(--raise); }
@@ -161,8 +158,7 @@ footer p { max-width: 75ch; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; padding-block: 1.5rem 3.5rem; }
-  .videos, .hosts, .game { grid-template-columns: minmax(0, 1fr); }
-  .hosts { gap: 2rem; }
+  .videos, .game { grid-template-columns: minmax(0, 1fr); }
   .game { gap: 1.25rem; }
   section { padding-block: 3.25rem; }
 }
@@ -178,3 +174,41 @@ footer p { max-width: 75ch; }
   html { scroll-behavior: auto; }
   .censor.hit { animation: none; background: var(--pink); }
 }
+
+/* Blue Rudi */
+.rudi-launch[hidden], .rudi-panel[hidden], .rudi-quick[hidden] { display: none; }
+.rudi-launch {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 20;
+  width: 76px; height: 76px; padding: 0; border: 4px solid var(--cyan); border-radius: 50%;
+  background: #1f7fe0; cursor: pointer; box-shadow: 0 5px 0 #12032a;
+}
+.rudi-launch img { width: 100%; height: 100%; border-radius: 50%; }
+.rudi-launch:hover { filter: brightness(1.1); }
+.rudi-launch:active { transform: translateY(3px); box-shadow: 0 2px 0 #12032a; }
+.rudi-panel {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 21;
+  width: min(370px, 100vw - 1.5rem); height: min(560px, 100dvh - 2rem);
+  padding: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: #f4efff; color: #22103c; border-radius: 18px; box-shadow: 0 8px 0 #12032a, 0 0 0 3px #12032a;
+  font-size: 1rem; line-height: 1.4;
+}
+.rudi-panel header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; background: #1769c4; color: #fff; }
+.rudi-panel header img { width: 46px; height: 46px; border-radius: 50%; }
+.rudi-panel header div { flex: 1; min-width: 0; }
+.rudi-panel header strong { display: block; font-weight: 750; font-size: 1.1rem; }
+.rudi-panel header span { display: block; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rudi-x { width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.rudi-log { flex: 1; overflow-y: auto; padding: 1rem 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.rudi-log p { max-width: 85%; padding: 0.6rem 0.85rem; overflow-wrap: anywhere; }
+.rudi-him { align-self: flex-start; background: #fff; border-radius: 4px 14px 14px 14px; }
+.rudi-you { align-self: flex-end; background: #1769c4; color: #fff; border-radius: 14px 14px 4px 14px; }
+.rudi-wait { align-self: flex-start; color: #64547e; font-size: 0.9rem; }
+.rudi-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0 0.9rem 0.8rem; }
+.rudi-quick button { font: 600 0.88rem "Archivo", sans-serif; padding: 0.5rem 0.75rem; border: 2px solid #1769c4; border-radius: 99px; background: none; color: #10518f; cursor: pointer; }
+.rudi-quick button:hover { background: #dbe9fb; }
+.rudi-panel form { display: flex; gap: 0.5rem; padding: 0.7rem 0.9rem 0; border-top: 2px solid #ddd2f0; }
+.rudi-panel input { flex: 1; min-width: 0; font: 400 1rem "Archivo", sans-serif; padding: 0.6rem 0.7rem; border: 2px solid #b9a8d6; border-radius: 10px; background: #fff; color: inherit; }
+.rudi-panel form button { font: 750 1rem "Archivo", sans-serif; padding: 0 1rem; border: 0; border-radius: 10px; background: #1769c4; color: #fff; cursor: pointer; }
+.rudi-panel :focus-visible { outline-color: #22103c; }
+.rudi-panel header :focus-visible { outline-color: #fff; }
+.rudi-note { padding: 0.5rem 0.9rem 0.7rem; font-size: 0.8rem; color: #64547e; }
