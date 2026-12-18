@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>~*~ SiGn OuR GuEsTbOoK ~*~ The G&amp;R Show</title>
+<meta name="description" content="Sign the guestbook of The G&amp;R Show.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="guestbook.css">
+</head>
+<body>
+<center>
+<div class="page">
+
+  <h1>Welcome to our Guestbook!!!</h1>
+  <p><img src="../assets/logo.png" alt="The G&amp;R Show" width="120" height="120"></p>
+  <div class="ticker" id="ticker"><span>*** Thank you for visiting our homepage on the World Wide Web *** Please sign our guestbook before you go *** This site is ALWAYS under construction *** Do not turn off your computer while signing ***</span></div>
+  <div class="rainbow"></div>
+
+  <p class="nav">[ <a href="../">Home Page</a> | <a href="../live/">Watch Live</a> | <a href="../games/">Games</a> | <a href="../whiteboard/">The Whiteboard</a> | <a href="../discord/">Chat Room</a> ]</p>
+
+  <p>You are visitor number</p>
+  <div id="counter" class="counter" aria-live="off">000000</div>
+
+  <div class="dig"><span></span><b>UNDER CONSTRUCTION</b><span></span></div>
+
+  <form id="form" autocomplete="off">
+    <table class="box" role="presentation">
+      <tr><th colspan="2">Sign My Guestbook</th></tr>
+      <tr><td><label for="name">Your Name:</label></td><td><input id="name" name="name" maxlength="30" placeholder="Anonymous"></td></tr>
+      <tr><td><label for="place">Where are you from?</label></td><td><input id="place" name="place" maxlength="40" placeholder="Cyberspace"></td></tr>
+      <tr><td id="moodlabel">Current Mood:</td><td><div id="moods" role="radiogroup" aria-labelledby="moodlabel"></div></td></tr>
+      <tr><td><label for="text">Comments:</label></td><td><textarea id="text" name="text" rows="5" maxlength="500" required></textarea></td></tr>
+      <tr class="trap" aria-hidden="true"><td>Website:</td><td><input name="website" tabindex="-1"></td></tr>
+      <tr><td></td><td><button type="submit" id="go">Sign Guestbook</button> <button type="reset">Clear Form</button></td></tr>
+    </table>
+    <p id="msg" role="status"></p>
+  </form>
+
+  <div class="rainbow"></div>
+  <h2>What People Are Saying</h2>
+  <p id="total"></p>
+  <div id="entries"></div>
+  <p><button type="button" id="more" hidden>Older Entries &gt;&gt;</button></p>
+
+  <div class="rainbow"></div>
+  <p class="small">No links, phone numbers or slurs. Comments belong to whoever wrote them.<br>
+  We keep a scrambled copy of your internet address for one day to stop spam.<br><br>
+  <i>Best viewed in 800 x 600 with the lights off</i></p>
+</div>
+</center>
+<script src="../whiteboard/config.js"></script>
+<script src="guestbook.js"></script>
+</body>
+</html>

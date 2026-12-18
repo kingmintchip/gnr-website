@@ -1,3 +1,3 @@
-// Address of the whiteboard server. While this is empty the board runs in practice mode:
-// it works, but only for the person looking at it, and nothing is saved.
-window.WALL_API = "";
+// Address of the whiteboard and guestbook server.
+// Empty it ("") to put the whiteboard back in practice mode.
+window.WALL_API = "https://gnr-wall.gnrshow.workers.dev";
