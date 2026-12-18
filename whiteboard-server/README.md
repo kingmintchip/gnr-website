@@ -6,11 +6,10 @@ Settings to add in the Cloudflare dashboard, under the Worker's Settings > Varia
 
 | Name | Type | What it is |
 | --- | --- | --- |
-| DISCORD_CLIENT_ID | Text | From the Discord developer portal, OAuth2 page |
 | DISCORD_CLIENT_SECRET | Secret | Same page |
-| TOKEN_SECRET | Secret | Any long random string |
 | MOD_IDS | Text | Discord user IDs of the mods, separated by commas |
-| GUILD_ID | Text, optional | Only members of this Discord server can post |
+
+The Discord app ID and server ID are in `wrangler.toml`.
 
 In the Discord developer portal, add this redirect: `https://<worker address>/callback`
 

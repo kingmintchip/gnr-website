@@ -6,6 +6,8 @@ keep_vars = true            # settings added in the Cloudflare dashboard survive
 
 [vars]
 SITE = "https://gnrshow.com"
+DISCORD_CLIENT_ID = "1524183027062935612"      # Blue Rudi's app
+GUILD_ID = "1085698034551238696"               # only members of this server can post
 
 [[durable_objects.bindings]]
 name = "WALL"

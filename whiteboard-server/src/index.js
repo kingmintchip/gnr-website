@@ -4,7 +4,6 @@ import { NOPE, CORE } from "./nope.js";
 /* Settings, added in the Cloudflare dashboard:
    DISCORD_CLIENT_ID      from the Discord developer portal
    DISCORD_CLIENT_SECRET  (secret) same place
-   TOKEN_SECRET           (secret) any long random string
    MOD_IDS                Discord user IDs of the mods, separated by commas
    GUILD_ID               optional: only members of this Discord server can post */
 
@@ -18,7 +17,11 @@ const enc = new TextEncoder();
 /* ---------- login tokens ---------- */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-const hmacKey = env => crypto.subtle.importKey("raw", enc.encode(env.TOKEN_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+let secret = null;                           // made once by the wall itself and kept in its storage
+async function hmacKey(env) {
+  secret ??= await env.WALL.get(env.WALL.idFromName("main")).signingKey();
+  return crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
 async function sign(env, data) {
   const body = b64(enc.encode(JSON.stringify(data)));
   return body + "." + b64(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(body)));
@@ -39,9 +42,8 @@ export default {
     const cors = { "Access-Control-Allow-Origin": env.SITE, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Vary": "Origin" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    const missing = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "TOKEN_SECRET", "MOD_IDS"].filter(k => !env[k]);
+    const missing = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "MOD_IDS"].filter(k => !env[k]);
     if (url.pathname === "/") return new Response(missing.length ? "Whiteboard server is up. Still needs: " + missing.join(", ") : "Whiteboard server is up and fully set.");
-    if (!env.TOKEN_SECRET) return new Response("TOKEN_SECRET is not set", { status: 503 });
 
     const back = note => Response.redirect(`${env.SITE}/whiteboard/#${note}`, 302);
 
@@ -138,6 +140,12 @@ export class Wall extends DurableObject {
       CREATE TABLE IF NOT EXISTS walls (wall INTEGER PRIMARY KEY, ended INTEGER);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
     this.rate = new Map();
+    secret = this.signingKey();
+  }
+  signingKey() {
+    let k = this.meta("key");
+    if (!k) this.setMeta("key", k = newId() + newId());
+    return k;
   }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   meta(k, d) { return this.rows("SELECT v FROM meta WHERE k=?", k)[0]?.v ?? d; }
