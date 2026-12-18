@@ -214,3 +214,4 @@ footer p { max-width: 75ch; }
 .rudi-panel :focus-visible { outline-color: #22103c; }
 .rudi-panel header :focus-visible { outline-color: #fff; }
 .rudi-note { padding: 0.5rem 0.9rem 0.7rem; font-size: 0.8rem; color: #64547e; }
+.game .art img { width: 100%; height: 100%; object-fit: cover; display: block; }

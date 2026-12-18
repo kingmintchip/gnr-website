@@ -1,0 +1,40 @@
+# Copies the latest Shockline build into games/shockline/.
+# Shockline is developed in kingmintchip/Shockline; its main branch is the build that goes live here.
+# Runs every 3 hours, or on demand from the Actions tab ("Run workflow").
+name: Sync Shockline
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: sync-shockline
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kingmintchip/Shockline
+          ref: main
+          path: _shockline
+          sparse-checkout: |
+            index.html
+            src
+            vendor
+          sparse-checkout-cone-mode: false
+      - name: Copy the game files
+        run: |
+          mkdir -p games/shockline
+          rsync -a --delete --exclude='.git' --include='index.html' --include='src/***' --include='vendor/***' --exclude='*' _shockline/ games/shockline/
+          rm -rf _shockline
+      - name: Commit if anything changed
+        run: |
+          git add -A games/shockline
+          if git diff --cached --quiet; then echo "Shockline is up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Shockline from kingmintchip/Shockline main"
+          git push
