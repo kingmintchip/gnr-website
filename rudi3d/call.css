@@ -6,10 +6,14 @@
 .rc-grab.held { cursor: grabbing; }
 .rc-balloon { position: absolute; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100vw - 24px)); margin: 0; padding: 10px 14px; background: #fffbd1; color: #16101f; border: 2px solid #16101f; border-radius: 10px; }
 .rc-balloon::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -13px; width: 14px; height: 13px; background: #16101f; clip-path: polygon(0 0, 100% 0, 30% 100%); }
-.rc-bar { position: absolute; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 24px)); pointer-events: auto; display: grid; gap: 8px; padding: 12px; background: var(--deep); color: var(--text); border: 2px solid var(--raise); border-radius: 12px; }
+.rc-bar { position: absolute; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 24px)); pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; background: var(--deep); color: var(--text); border: 2px solid var(--raise); border-radius: 12px; }
 .rc-bar form, .rc-bar div { display: flex; gap: 8px; align-items: center; }
 .rc-bar input { flex: 1; } .rc-bar input, .rc-bar select, .rc-bar button { min-width: 0; min-height: 44px; margin: 0; border: 0; border-radius: 8px; padding: 0 12px; font: inherit; background: var(--raise); color: var(--text); }
 .rc-bar input::placeholder { color: var(--soft); opacity: 1; }
 .rc-bar button { cursor: pointer; font-weight: 650; white-space: nowrap; } .rc-bar button[type=submit] { background: var(--cyan); color: #12042a; } .rc-bar .rc-end { background: #c21a3f; color: #fff; margin-left: auto; }
+.rc-bar select { flex: 1 1 0; padding: 0 8px; }
 .rc :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 @media (max-width: 600px) { .rc canvas { width: 250px; } .rc-bar { right: 12px; bottom: 12px; } }
+.rc-card { position: absolute; left: 16px; top: 16px; width: min(340px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 32px)); overflow-y: auto; pointer-events: auto; background: #121016; border-radius: 12px; }
+.rc-x { position: sticky; float: right; top: 0; z-index: 1; width: 44px; height: 44px; border: 0; background: #121016; color: #ebe4d6; font-size: 1.6rem; line-height: 1; cursor: pointer; border-radius: 12px; }
+@media (max-width: 600px) { .rc-card { left: 12px; top: 12px; max-height: 38vh; } .rc-bar div { gap: 6px; } .rc-bar div button { padding: 0 9px; font-size: 15px; } }

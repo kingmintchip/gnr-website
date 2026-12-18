@@ -22,9 +22,11 @@ function build() {
   u.voice = el("select", {}, ...[["babble", "N64 babble"], ["robot", "90s computer"], ["off", "No sound"]].map(([value, textContent]) => el("option", { value, textContent }))); u.voice.setAttribute("aria-label", "Rudi's voice");
   try { u.voice.value = localStorage.getItem("rudi-voice") || "babble"; } catch {} if (!u.voice.value) u.voice.value = "babble";
   u.trick = el("button", { type: "button", textContent: "Trick" });
+  u.fate = el("button", { type: "button", textContent: "I Ching" }); u.fate.title = "Type a question first if you have one";
   u.end = el("button", { type: "button", className: "rc-end", textContent: "Hang up" });
-  u.bar = el("section", { className: "rc-bar" }, u.form, el("div", {}, u.voice, u.trick, u.end)); u.bar.setAttribute("aria-label", "Call with Blue Rudi");
-  u.all = el("div", { className: "rc", hidden: true }, u.cv, u.hit, u.bal, u.heard, u.bar);
+  u.bar = el("section", { className: "rc-bar" }, u.form, el("div", {}, u.voice, u.trick, u.fate, u.end)); u.bar.setAttribute("aria-label", "Call with Blue Rudi");
+  u.card = el("div", { className: "rc-card", hidden: true });
+  u.all = el("div", { className: "rc", hidden: true }, u.cv, u.hit, u.bal, u.heard, u.card, u.bar);
   document.body.append(u.all);
   return u;
 }
@@ -64,6 +66,8 @@ function loop(now) {
   if (now - last < 30) return;                           // 30 frames a second, like the real thing
   step(Math.min(.1, (now - last) / 1000)); last = now;
 }
+
+const closeCard = () => { ui.card.hidden = true; ui.card.replaceChildren(); };
 
 /* ---------- voices ---------- */
 function blip(ch) {
@@ -111,8 +115,16 @@ function follow(text) {
   }, 50);
 }
 function finish(text) { clearInterval(timer); rudi.talking = false; if (rudi.act?.name === "talk") rudi.stop(); hide = setTimeout(() => { ui.bal.hidden = true; }, 3500 + text.length * 35); }
-function ask(text) {
+async function ask(text) {
   text = text.trim(); if (!text) return;
+  closeCard(); hush(); const mine = turn; ui.bal.hidden = true; me.goal = null; rudi.turn = 0; rudi.play("think");
+  let f = null;
+  try { f = await brain.fortune(text); } catch (e) { console.warn(e); f = { say: "The coins rolled under the fridge and did not come back." }; }
+  if (!live || mine !== turn) return;
+  if (f) return void (think = setTimeout(() => {
+    if (f.card) { const x = el("button", { type: "button", className: "rc-x", textContent: "\u00d7" }); x.setAttribute("aria-label", "Close the reading"); x.onclick = closeCard; ui.card.replaceChildren(x, f.card); ui.card.hidden = false; ui.card.scrollTop = 0; }
+    say(f.say);
+  }, 700));
   const answer = brain.hear(text);
   hush(); ui.bal.hidden = true; me.goal = null; rudi.turn = 0;
   if (answer.startsWith("Dropping the bit")) return say(answer);
@@ -122,6 +134,7 @@ function ask(text) {
 function wire() {
   ui.form.addEventListener("submit", e => { e.preventDefault(); ask(ui.ask.value); ui.ask.value = ""; });
   ui.voice.addEventListener("change", () => { speech?.stop(); if (ui.voice.value === "robot") retro().catch(() => {}); try { localStorage.setItem("rudi-voice", ui.voice.value); } catch {} });
+  ui.fate.addEventListener("click", () => { const q = ui.ask.value.trim().replace(/^\/?\s*i[\s-]?ching\b/i, ""); ui.ask.value = ""; ask("/iching " + q); });
   ui.end.addEventListener("click", hangUp);
   ui.all.addEventListener("keydown", e => { if (e.key === "Escape") hangUp(); });
   ui.trick.addEventListener("click", () => {
@@ -156,4 +169,4 @@ export async function answer(b, ctx) {
   setTimeout(() => { if (live) { rudi.play("wave"); say(pick(HELLO)); } }, 900);
   if (!matchMedia("(pointer: coarse)").matches) ui.ask.focus({ preventScroll: true });
 }
-export function hangUp() { if (!live) return; hush(); live = false; grab = null; rudi.held = false; ui.bal.hidden = true; ui.all.hidden = true; brain.ended(); }
+export function hangUp() { if (!live) return; hush(); live = false; grab = null; rudi.held = false; ui.bal.hidden = true; closeCard(); ui.all.hidden = true; brain.ended(); }

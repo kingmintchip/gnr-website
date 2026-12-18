@@ -91,6 +91,10 @@ export default {
       const r = await wall.addImage(who, bytes, { x: +url.searchParams.get("x"), y: +url.searchParams.get("y"), w: +url.searchParams.get("w"), h: +url.searchParams.get("h") });
       return out(r, r.error ? 400 : 200);
     }
+    if (url.pathname === "/dot") {
+      const d = await wall.dot();
+      return Response.json(d, { status: d.error ? 503 : 200, headers: { ...cors, "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/guestbook") {
       const out = (o, status = 200) => Response.json(o, { status, headers: { ...cors, "Cache-Control": "no-store" } });
       const who = await verify(env, (req.headers.get("Authorization") || "").replace("Bearer ", ""), "session");
@@ -248,6 +252,40 @@ export class Wall extends DurableObject {
     return { ok: true };
   }
   getImage(id) { return this.rows("SELECT type, bytes FROM images WHERE id=?", id)[0] || null; }
+
+  /* ---------- the GCP dot ----------
+     Same math as dot.js in the GCP-Dot-replacement repo. One reading at most every 90 seconds, shared by everybody. */
+  async dot() {
+    const now = Date.now(), last = JSON.parse(this.meta("dot", "null"));
+    if (last && now - last.at < 9e4) return last;
+    if (now < (this.dotRest || 0)) return last && now - last.at < 9e5 ? last : { error: "The dot's sources aren't answering." };
+    this.dotBusy ??= this.readDot(last).finally(() => { this.dotBusy = null; });
+    if (last && now - last.at < 6e5) { this.ctx.waitUntil(this.dotBusy.catch(() => {})); return last; }   // recent enough: answer now, refresh behind it
+    try { return await this.dotBusy; } catch { return { error: "The dot's sources aren't answering." }; }
+  }
+  async readDot(last) {
+    const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } }); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const drand = async chain => { const hex = (await get(`https://api.drand.sh/${chain}/public/latest`)).randomness; if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error("bad"); return hex.match(/../g).map(h => parseInt(h, 16)); };
+    const names = ["ANU quantum lab", "drand quicknet", "drand default"];
+    const got = await Promise.allSettled([
+      get("https://qrng.anu.edu.au/API/jsonI.php?length=64&type=uint8").then(j => { if (!j.success || j.data?.length < 32) throw new Error("no data"); return j.data; }),
+      drand("52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"),
+      drand("8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce")
+    ]);
+    const ok = got.flatMap((g, i) => g.status === "fulfilled" ? [i] : []), bytes = ok.map(i => got[i].value);
+    if (bytes.length < 2) { this.dotRest = Date.now() + 6e4; throw new Error("not enough sources"); }
+    const sd = Math.sqrt((256 * 256 - 1) / 12), z = bytes.map(a => a.map(b => (b - 127.5) / sd)), len = Math.min(...z.map(a => a.length));
+    let sum = 0, n = 0;
+    for (let t = 0; t < len; t++) for (let i = 0; i < z.length; i++) for (let j = i + 1; j < z.length; j++) { sum += z[i][t] * z[j][t]; n++; }
+    const at = Date.now(), recent = [...(last?.recent || []).filter(r => at - r[0] < 9e5), [at, sum / Math.sqrt(n)]].slice(-5);   // smoothed over the last five readings
+    const smooth = recent.reduce((s, r) => s + r[1], 0) / recent.length;
+    const x = Math.abs(smooth) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    const seed = b64(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes.flat())));
+    const d = { p: 0.5 * (1 + Math.sign(smooth) * erf), z: smooth, at, sources: ok.map(i => names[i]), seed, recent };
+    this.setMeta("dot", JSON.stringify(d));
+    return d;
+  }
 
   /* ---------- guestbook ---------- */
   gbList(before, uid, hit) {

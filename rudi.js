@@ -258,9 +258,21 @@
     [/\b(live|stream|schedule)\b/i, ["The stream is always on. You are not always in it. (Check the Live page.)"]],
   ];
 
+  // "/iching", "i ching will I be rich", "read my fortune"
+  const SERIOUS = /\b(suicid\w*|kill(ing)? my ?self|end(ing)? my life|want to die|self.?harm|hurt(ing)? myself)\b/i;
+  const FORTUNE = /^\s*\/?\s*i[\s-]?ching\b[\s:,]*(question\s*:)?\s*/i, ASKS = /\b(i[\s-]?ching|hexagram|(read|tell) (me )?my (fortune|future))\b/i;
+  const SERVER = "https://gnr-wall.gnrshow.workers.dev";
+  async function fortune(msg) {                                  // null unless this is a request for a reading
+    if (SERIOUS.test(msg) || !(FORTUNE.test(msg) || ASKS.test(msg))) return null;
+    let q = FORTUNE.test(msg) ? msg.replace(FORTUNE, "").trim().slice(0, 200) : "";
+    if (q.split(/\s+/).some(bad)) q = "";
+    const { reading } = await import(BASE + "iching.js");
+    return reading(q, SERVER);
+  }
+
   function reply(msg) {
     // The one time he drops the bit
-    if (/\b(suicid\w*|kill(ing)? my ?self|end(ing)? my life|want to die|self.?harm|hurt(ing)? myself)\b/i.test(msg))
+    if (SERIOUS.test(msg))
       return "Dropping the bit for a second: I'm only a joke bot, but if you mean that, please talk to a real person now. In the US you can call or text 988 any time. Elsewhere, findahelpline.com lists local lines.";
 
     const words = wordsFrom(msg);
@@ -300,7 +312,7 @@
   input.setAttribute("aria-label", "Message Blue Rudi");
   const form = el("form", {}, input, el("button", { type: "submit", textContent: "Send" }));
   const quick = el("div", { className: "rudi-quick" },
-    ...["Where is my order?", "Reset my password", "Talk to a human"].map(t => el("button", { type: "button", textContent: t, onclick: () => send(t) })));
+    ...["Throw the I Ching", "Where is my order?", "Reset my password", "Talk to a human"].map(t => el("button", { type: "button", textContent: t, onclick: () => send(t) })));
   const close = el("button", { type: "button", className: "rudi-x", textContent: "\u00d7" });
   close.setAttribute("aria-label", "Close chat");
   const call = el("button", { type: "button", className: "rudi-call", textContent: "Call" });
@@ -308,7 +320,7 @@
   const panel = el("section", { className: "rudi-panel", hidden: true, id: "rudi-panel" },
     el("header", {}, face(""), el("div", {}, el("strong", { textContent: "Blue Rudi" }), el("span", { textContent: "Playing " + pick(GAMES) })), call, close),
     log, quick, form,
-    el("p", { className: "rudi-note", textContent: "Not actual support. He's a bot, and nothing you type leaves this page." }));
+    el("p", { className: "rudi-note", textContent: "Not actual support. He's a bot, and nothing you type leaves this page. Type /iching and a question for a fortune." }));
   panel.setAttribute("aria-label", "Blue Rudi chat");
   const launch = el("button", { type: "button", className: "rudi-launch" }, face(""));
   launch.setAttribute("aria-label", "Chat with Blue Rudi");
@@ -322,12 +334,23 @@
     log.scrollTop = log.scrollHeight;
     return n;
   }
+  function showCard(card) {
+    const n = el("div", { className: "rudi-card" }, card);
+    log.append(n);
+    n.scrollIntoView({ block: "nearest" });
+  }
   let waiting = 0;
-  function send(text) {
+  async function send(text) {
     text = text.trim();
     if (!text) return;
     quick.hidden = true;
     say(text, "you");
+    if (!SERIOUS.test(text) && (FORTUNE.test(text) || ASKS.test(text))) {
+      const wait = say("Rudi is throwing the coins", "wait");
+      try { const [f] = await Promise.all([fortune(text), new Promise(r => setTimeout(r, 1100))]); wait.remove(); showCard(f.card); }
+      catch (e) { console.warn(e); wait.remove(); say("The coins rolled under the fridge and did not come back. Try again.", "him"); }
+      return;
+    }
     const answer = reply(text);
     const dots = waiting++ ? null : say("Rudi is typing", "wait");
     setTimeout(() => {
@@ -370,6 +393,11 @@
       const began = Date.now();
       panel.hidden = true; launch.hidden = true;
       await line3d.answer({
+        async fortune(text) {
+          const f = await fortune(text);
+          if (f) { quick.hidden = true; say(text, "you"); showCard(f.card.cloneNode(true)); }
+          return f;
+        },
         hear(text) { const a = reply(text); quick.hidden = true; say(text, "you"); say(a, "him"); return a; },
         line() { return (Math.random() < 0.5 && invent("")) || pick(LINES); },
         ended() {

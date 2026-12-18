@@ -218,3 +218,33 @@ footer p { max-width: 75ch; }
 .rudi-panel header .rudi-call { margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--cyan); color: #12042a; font: inherit; font-weight: 700; cursor: pointer; }
 .rudi-panel header .rudi-call:disabled { opacity: .7; cursor: default; }
 .rudi-panel header .rudi-call + .rudi-x { margin-left: 0; }
+
+/* I Ching card, in the chat and on calls */
+.rudi-card { align-self: stretch; }
+.iching { background: #121016; color: #ebe4d6; border-radius: 12px; padding: 1rem; font-size: 0.95rem; line-height: 1.45; }
+.iching > * + * { margin-top: 0.75rem; }
+.iching p, .iching ul { max-width: none; padding: 0; background: none; }
+.iching ul { margin-bottom: 0; list-style: none; }
+.iching li { color: #ffb3a7; }
+.iching-q { font-style: italic; color: #c9bfae; overflow-wrap: anywhere; }
+.iching-pair { display: flex; align-items: flex-start; justify-content: center; gap: 0.6rem; text-align: center; }
+.iching-pair > div { flex: 1 1 0; max-width: 150px; }
+.iching-pair svg { width: 100%; max-width: 116px; }
+.iching-pair b, .iching-pair strong, .iching-pair i { display: block; }
+.iching-pair b { font: 400 1.9rem/1.2 "Songti TC", "Microsoft YaHei", "Noto Serif CJK TC", serif; color: #e8c46e; }
+.iching-pair i { color: #a69d90; font-size: 0.85rem; }
+.iching-to { padding-top: 2.4rem; color: #a69d90; font-size: 0.85rem; }
+.iching-foot { color: #a69d90; font-size: 0.82rem; }
+.iching g { animation: coin 0.35s ease-out backwards; }
+@keyframes coin { from { opacity: 0; transform: translateY(-6px); } }
+
+/* The GCP dot on the front page */
+.gcp { display: inline-flex; align-items: center; gap: 1.1rem; margin-top: 2.25rem; color: var(--text); text-decoration: none; }
+.gcp .orb { --c: #8d7bb0; flex: none; position: relative; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--c), #fff 55%), var(--c) 48%, color-mix(in srgb, var(--c), #000 45%)); transition: --c 2s; }
+.gcp .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--c); animation: dot-pulse 4s ease-out infinite; }
+.gcp.off .orb::after { display: none; }
+@keyframes dot-pulse { from { transform: scale(1); opacity: 0.8; } 70%, to { transform: scale(1.55); opacity: 0; } }
+.gcp strong { display: block; font-weight: 750; font-size: 1.15rem; line-height: 1.3; }
+.gcp span span { display: block; color: var(--soft); font-size: 0.95rem; max-width: 34ch; }
+.gcp:hover strong { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+@media (prefers-reduced-motion: reduce) { .gcp .orb::after, .iching g { animation: none; } }
