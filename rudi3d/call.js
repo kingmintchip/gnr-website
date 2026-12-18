@@ -7,6 +7,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const HELLO = ["You have reached the higher plane. This call may be recorded by the weather.", "Hello. I was already on the line.", "Thank you for calling. I have fewer polygons in person."];
 const TRICKS = ["peace", "dance", "flip", "walk", "wave"];
 const styled = new Promise((ok, no) => document.head.append(el("link", { rel: "stylesheet", href: new URL("call.css", import.meta.url).href, onload: ok, onerror: no })));
+let speech = null, turn = 0;                            // what he is saying out loud, and which line we are on
 let ui, brain, audio, rudi, live = false, trick = 0, last = 0, timer, hide, think, grab = null;
 const me = { x: 0, y: 0, vy: 0, goal: null };
 
@@ -18,8 +19,7 @@ function build() {
   u.heard = el("p", { className: "rc-heard" }); u.heard.setAttribute("role", "status"); u.heard.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";
   u.ask = el("input", { type: "text", maxLength: 300, placeholder: "Say something", autocomplete: "off" }); u.ask.setAttribute("aria-label", "Say something to Blue Rudi");
   u.form = el("form", {}, u.ask, el("button", { type: "submit", textContent: "Send" }));
-  u.voice = el("select", {}, ...[["babble", "N64 babble"], ["robot", "Robot voice"], ["off", "No sound"]].map(([value, textContent]) => el("option", { value, textContent }))); u.voice.setAttribute("aria-label", "Rudi's voice");
-  if (!window.speechSynthesis) u.voice.children[1].remove();
+  u.voice = el("select", {}, ...[["babble", "N64 babble"], ["robot", "90s computer"], ["off", "No sound"]].map(([value, textContent]) => el("option", { value, textContent }))); u.voice.setAttribute("aria-label", "Rudi's voice");
   try { u.voice.value = localStorage.getItem("rudi-voice") || "babble"; } catch {} if (!u.voice.value) u.voice.value = "babble";
   u.trick = el("button", { type: "button", textContent: "Trick" });
   u.end = el("button", { type: "button", className: "rc-end", textContent: "Hang up" });
@@ -76,23 +76,41 @@ function blip(ch) {
   o.connect(f).connect(g).connect(audio.destination); o.start(t); o.stop(t + .1);
 }
 function hush() {
-  clearInterval(timer); clearTimeout(hide); clearTimeout(think); window.speechSynthesis?.cancel();
+  clearInterval(timer); clearTimeout(hide); clearTimeout(think); turn++; speech?.stop(); speech = null;
   if (rudi) { rudi.talking = false; if (rudi.act && /talk|think/.test(rudi.act.name)) rudi.stop(); }
 }
-function say(text) {
+const retro = () => import("./voice/rudi-voice.js").then(async v => { await v.load(); return v; });
+async function say(text) {
   hush(); ui.bal.hidden = false; ui.heard.textContent = text;
   // The one serious thing he can say: no voice, no typing, and it stays up
   if (text.startsWith("Dropping the bit")) { rudi.stop(); me.goal = null; rudi.turn = 0; ui.bal.textContent = text; return; }
-  ui.bal.textContent = ""; rudi.talking = true;
-  if (ui.voice.value === "robot" && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.pitch = .35; u.rate = .95; speechSynthesis.speak(u); }
+  ui.bal.textContent = "...";
+  if (ui.voice.value === "robot" && audio) {
+    const mine = turn;
+    try { const s = await (await retro()).play(audio, text, {}, () => live && mine === turn); if (mine !== turn || !live) return; speech = s; } catch (e) { console.warn(e); if (mine !== turn || !live) return; }
+  }
+  if (speech) return follow(text);
+  rudi.talking = true; ui.bal.textContent = "";
   let i = 0;
   timer = setInterval(() => {
     const ch = text[i++], c = ch.toLowerCase(); ui.bal.textContent = text.slice(0, i);
     if (i % 3 === 1) { const on = /[a-z0-9]/.test(c); rudi.mouth = !on ? 0 : "aeo".includes(c) ? 2 : "uw".includes(c) ? 3 : 1; if (on) blip(ch); }
     if (!rudi.act && !rudi.held) rudi.play("talk");
-    if (i >= text.length) { clearInterval(timer); rudi.talking = false; if (rudi.act?.name === "talk") rudi.stop(); hide = setTimeout(() => { ui.bal.hidden = true; }, 3500 + text.length * 35); }
+    if (i >= text.length) finish(text);
   }, 34);
 }
+// With the computer voice, the words and his mouth keep time with the sound
+function follow(text) {
+  const s = speech, began = performance.now(); rudi.talking = true;
+  timer = setInterval(() => {
+    const at = (performance.now() - began) / 1000, v = s.level();
+    ui.bal.textContent = text.slice(0, Math.ceil(text.length * Math.min(1, at / s.seconds * 1.06)));
+    rudi.mouth = v < .05 ? 0 : v < .2 ? 1 : v < .24 ? 3 : 2;
+    if (!rudi.act && !rudi.held) rudi.play("talk");
+    if (at >= s.seconds) finish(text);
+  }, 50);
+}
+function finish(text) { clearInterval(timer); rudi.talking = false; if (rudi.act?.name === "talk") rudi.stop(); hide = setTimeout(() => { ui.bal.hidden = true; }, 3500 + text.length * 35); }
 function ask(text) {
   text = text.trim(); if (!text) return;
   const answer = brain.hear(text);
@@ -103,7 +121,7 @@ function ask(text) {
 
 function wire() {
   ui.form.addEventListener("submit", e => { e.preventDefault(); ask(ui.ask.value); ui.ask.value = ""; });
-  ui.voice.addEventListener("change", () => { window.speechSynthesis?.cancel(); try { localStorage.setItem("rudi-voice", ui.voice.value); } catch {} });
+  ui.voice.addEventListener("change", () => { speech?.stop(); if (ui.voice.value === "robot") retro().catch(() => {}); try { localStorage.setItem("rudi-voice", ui.voice.value); } catch {} });
   ui.end.addEventListener("click", hangUp);
   ui.all.addEventListener("keydown", e => { if (e.key === "Escape") hangUp(); });
   ui.trick.addEventListener("click", () => {
@@ -131,6 +149,7 @@ export async function answer(b, ctx) {
   await styled;
   brain = b; audio = ctx;
   if (!ui) { const u = build(); try { rudi = new Rudi(u.cv); } catch (e) { u.all.remove(); throw e; } ui = u; wire(); }
+  if (ui.voice.value === "robot") retro().catch(() => {});
   ui.all.hidden = false; live = true; rudi.stop(); rudi.turn = 0;
   const small = innerWidth < 700; me.x = small ? innerWidth / 2 : innerWidth - 540; me.y = calm.matches ? innerHeight : 0; me.vy = 0; me.goal = null;   // he drops in from above
   last = performance.now(); requestAnimationFrame(loop);
