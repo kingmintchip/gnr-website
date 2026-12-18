@@ -39,7 +39,7 @@ async function verify(env, token, use) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), self = url.origin;
-    const cors = { "Access-Control-Allow-Origin": env.SITE, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Vary": "Origin" };
+    const cors = { "Access-Control-Allow-Origin": env.SITE, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, DELETE", "Vary": "Origin" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
     const missing = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "MOD_IDS"].filter(k => !env[k]);
@@ -91,6 +91,31 @@ export default {
       const r = await wall.addImage(who, bytes, { x: +url.searchParams.get("x"), y: +url.searchParams.get("y"), w: +url.searchParams.get("w"), h: +url.searchParams.get("h") });
       return out(r, r.error ? 400 : 200);
     }
+    if (url.pathname === "/guestbook") {
+      const out = (o, status = 200) => Response.json(o, { status, headers: { ...cors, "Cache-Control": "no-store" } });
+      const who = await verify(env, (req.headers.get("Authorization") || "").replace("Bearer ", ""), "session");
+      if (req.method === "GET") {
+        const page = await wall.gbList(Number(url.searchParams.get("before")) || 0, who?.id, url.searchParams.has("hit"));
+        page.ticket = await sign(env, { use: "guestbook", n: crypto.randomUUID(), at: Date.now(), exp: Date.now() + 2 * 36e5 });
+        return out(page);
+      }
+      if (req.headers.get("Origin") !== env.SITE) return out({ error: "Wrong site." }, 403);
+      let b; try { b = await req.json(); } catch { return out({ error: "That didn't work." }, 400); }
+      if (req.method === "DELETE") return out(await wall.gbDelete(who?.id, Number(b.id), !!b.all));
+      if (req.method === "POST") {
+        // No login here, so the visitor's browser does a second of busywork instead. Dull for spam bots.
+        const t = await verify(env, b.ticket, "guestbook");
+        if (!t) return out({ error: "The page sat open too long. Reload it and sign again.", reload: true }, 400);
+        if (b.website || Date.now() - t.at < 2500) return out({ error: "Too fast. Take a breath and try again." }, 400);
+        const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(t.n + ":" + b.work)));
+        if (h[0] || h[1] >> 2) return out({ error: "Your browser couldn't finish the bot check. Reload and try again.", reload: true }, 400);
+        // Only a scrambled version of the address is kept, and only for a day
+        const ip = b64(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode("ip " + (req.headers.get("CF-Connecting-IP") || "")))).slice(0, 22);
+        const r = await wall.gbSign(ip, t.n, b);
+        return out(r, r.error ? 400 : 200);
+      }
+      return out({ error: "No." }, 405);
+    }
     const m = url.pathname.match(/^\/image\/([a-f0-9]{32})$/);
     if (m) {
       const img = await wall.getImage(m[1]);
@@ -138,7 +163,9 @@ export class Wall extends DurableObject {
       CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, type TEXT, bytes BLOB);
       CREATE TABLE IF NOT EXISTS bans (uid TEXT PRIMARY KEY, name TEXT);
       CREATE TABLE IF NOT EXISTS walls (wall INTEGER PRIMARY KEY, ended INTEGER);
-      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS guestbook (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, place TEXT, mood INTEGER, text TEXT, ts INTEGER, ip TEXT);
+      CREATE TABLE IF NOT EXISTS tickets (n TEXT PRIMARY KEY, ts INTEGER);`);
     this.rate = new Map();
     secret = this.signingKey();
   }
@@ -221,6 +248,43 @@ export class Wall extends DurableObject {
     return { ok: true };
   }
   getImage(id) { return this.rows("SELECT type, bytes FROM images WHERE id=?", id)[0] || null; }
+
+  /* ---------- guestbook ---------- */
+  gbList(before, uid, hit) {
+    if (hit) this.setMeta("hits", Number(this.meta("hits", 0)) + 1);
+    const rows = this.rows("SELECT id, name, place, mood, text, ts FROM guestbook WHERE id < ? ORDER BY id DESC LIMIT 21", before || 1e15);
+    return { entries: rows.slice(0, 20), more: rows.length > 20, hits: Number(this.meta("hits", 0)), total: this.rows("SELECT COUNT(*) n FROM guestbook")[0].n, mod: this.isMod(uid) };
+  }
+  gbSign(ip, ticket, b) {
+    const now = Date.now(), day = now - 864e5, hour = now - 36e5;
+    this.sql.exec("UPDATE guestbook SET ip = NULL WHERE ts < ?", day);
+    this.sql.exec("DELETE FROM tickets WHERE ts < ?", day);
+    const line = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, n);
+    const name = line(b.name, 30) || "Anonymous", place = line(b.place, 40), mood = num(Number(b.mood), 0, 7) ?? 0;
+    const text = String(b.text ?? "").split(/\r?\n/).map(l => line(l, 500)).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 500);
+    if (!text) return { error: "You have to write something. That's the whole idea." };
+    if ([name, place, text].some(notAllowed)) return { error: "Slurs, links and phone numbers don't go in the guestbook." };
+    if (this.rows("SELECT 1 FROM tickets WHERE n=?", ticket).length) return { error: "You already signed with this page. Reload it to sign again.", reload: true };
+    const mine = t => this.rows("SELECT COUNT(*) n FROM guestbook WHERE ip=? AND ts>?", ip, t)[0].n;
+    if (this.rows("SELECT v FROM meta WHERE k=?", "gbban " + ip).some(x => Number(x.v) > now)) return { error: "You can't sign the guestbook right now." };
+    if (mine(hour) >= 3 || mine(day) >= 8) return { error: "You've signed plenty. Come back later." };
+    if (this.rows("SELECT COUNT(*) n FROM guestbook WHERE ts>?", hour)[0].n >= 80) return { error: "The guestbook is swamped. Try again in a while." };
+    if (this.rows("SELECT 1 FROM guestbook WHERE text=? AND ts>?", text, day).length) return { error: "Somebody already wrote exactly that today." };
+    this.sql.exec("INSERT INTO tickets VALUES (?,?)", ticket, now);
+    this.sql.exec("INSERT INTO guestbook (name,place,mood,text,ts,ip) VALUES (?,?,?,?,?,?)", name, place, mood, text, now, ip);
+    return { ok: true };
+  }
+  gbDelete(uid, id, all) {
+    if (!this.isMod(uid)) return { error: "Mods only." };
+    const r = this.rows("SELECT ip FROM guestbook WHERE id=?", id)[0];
+    if (!r) return { ok: true };
+    if (all && r.ip) {                                        // everything from that visitor today, and a day off
+      this.sql.exec("DELETE FROM guestbook WHERE ip=?", r.ip);
+      this.sql.exec("DELETE FROM meta WHERE k LIKE 'gbban %' AND CAST(v AS INTEGER) < ?", Date.now());
+      this.setMeta("gbban " + r.ip, Date.now() + 864e5);
+    } else this.sql.exec("DELETE FROM guestbook WHERE id=?", id);
+    return { ok: true };
+  }
 
   async fetch() {
     const { 0: client, 1: server } = new WebSocketPair();
