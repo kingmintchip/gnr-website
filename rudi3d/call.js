@@ -19,8 +19,8 @@ function build() {
   u.heard = el("p", { className: "rc-heard" }); u.heard.setAttribute("role", "status"); u.heard.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";
   u.ask = el("input", { type: "text", maxLength: 300, placeholder: "Say something", autocomplete: "off" }); u.ask.setAttribute("aria-label", "Say something to Blue Rudi");
   u.form = el("form", {}, u.ask, el("button", { type: "submit", textContent: "Send" }));
-  u.voice = el("select", {}, ...[["babble", "N64 babble"], ["robot", "90s computer"], ["off", "No sound"]].map(([value, textContent]) => el("option", { value, textContent }))); u.voice.setAttribute("aria-label", "Rudi's voice");
-  try { u.voice.value = localStorage.getItem("rudi-voice") || "babble"; } catch {} if (!u.voice.value) u.voice.value = "babble";
+  u.voice = el("select", {}, ...[["robot", "90s computer"], ["babble", "N64 babble"], ["off", "No sound"]].map(([value, textContent]) => el("option", { value, textContent }))); u.voice.setAttribute("aria-label", "Rudi's voice");
+  try { u.voice.value = localStorage.getItem("rudi-voice") || "robot"; } catch {} if (!u.voice.value) u.voice.value = "robot";
   u.trick = el("button", { type: "button", textContent: "Trick" });
   u.fate = el("button", { type: "button", textContent: "I Ching" }); u.fate.title = "Type a question first if you have one";
   u.end = el("button", { type: "button", className: "rc-end", textContent: "Hang up" });
