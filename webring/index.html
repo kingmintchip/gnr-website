@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pyramid Scheme Webring | The G&amp;R Show</title>
+<meta name="description" content="Sister shows of The G&amp;R Show. Click a banner, leave our website, come back eventually.">
+<link rel="canonical" href="https://gnrshow.com/webring/">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="webring.css">
+<script>
+// gnrshow.com/webring/?random sends people straight to a random show
+const RING = ['https://www.youtube.com/@Zaytris', 'https://www.youtube.com/@thechudcastpodcast', 'https://www.youtube.com/@TheLoserCast', 'https://www.youtube.com/@outlawedthoughts', 'https://kick.com/mikeynohmore', 'https://www.youtube.com/@MadattheInternet', 'https://www.youtube.com/@PWRWorldOfficial'];
+if (location.search === "?random") location.replace(RING[Math.floor(Math.random() * RING.length)]);
+</script>
+</head>
+<body>
+<header>
+  <nav aria-label="Main"><a href="../">Home</a> <a href="../live/">Live</a> <a href="../games/">Games</a> <a href="../whiteboard/">Whiteboard</a> <a href="../guestbook/">Guestbook</a> <a href="../discord/">Discord</a></nav>
+</header>
+<main>
+  <h1>The Pyramid Scheme Webring</h1>
+  <p class="intro">Seven sister shows, all somehow at the top. Click a banner and leave our website.</p>
+  <p class="ring"><a id="random" href="?random">Send me to a random show</a></p>
+
+  <!-- To add a show: copy one <li>, then change the link, the image name, the alt text and the line under it.
+       Add its link to RING at the top of this file too. -->
+  <ul class="shows">
+    <li><a href="https://www.youtube.com/@Zaytris"><picture><source srcset="zaytris-banner.png" media="(prefers-reduced-motion: reduce)"><img src="zaytris-banner.gif" alt="Zaytris" width="468" height="120"></picture></a>
+      <p>A spacey fallen angel VTuber. She's been on the show more than once.</p></li>
+    <li><a href="https://www.youtube.com/@thechudcastpodcast"><picture><source srcset="chudcast-banner.png" media="(prefers-reduced-motion: reduce)"><img src="chudcast-banner.gif" alt="The Chudcast" width="468" height="120"></picture></a>
+      <p>Live, laugh, troll.</p></li>
+    <li><a href="https://www.youtube.com/@TheLoserCast"><picture><source srcset="losercast-banner.png" media="(prefers-reduced-motion: reduce)"><img src="losercast-banner.gif" alt="LoserCast" width="468" height="120"></picture></a>
+      <p>Every week they crown the world's biggest loser. We've been guests. Draw your own conclusions.</p></li>
+    <li><a href="https://www.youtube.com/@outlawedthoughts"><picture><source srcset="outlawed-thoughts-banner.png" media="(prefers-reduced-motion: reduce)"><img src="outlawed-thoughts-banner.gif" alt="Outlawed Thoughts" width="468" height="120"></picture></a>
+      <p>Rants, culture, news and politics, with constant sarcasm.</p></li>
+    <li><a href="https://kick.com/mikeynohmore"><picture><source srcset="mikeynohmore-banner.png" media="(prefers-reduced-motion: reduce)"><img src="mikeynohmore-banner.gif" alt="MikeyNohMore" width="468" height="120"></picture></a>
+      <p>Commentary and very long streams, live on Kick.</p></li>
+    <li><a href="https://www.youtube.com/@MadattheInternet"><picture><source srcset="mad-at-the-internet-banner.png" media="(prefers-reduced-motion: reduce)"><img src="mad-at-the-internet-banner.gif" alt="Mad at the Internet" width="468" height="120"></picture></a>
+      <p>The internet did something again, and one man is mad about it.</p></li>
+    <li><a href="https://www.youtube.com/@PWRWorldOfficial"><picture><source srcset="pwrworld-banner.png" media="(prefers-reduced-motion: reduce)"><img src="pwrworld-banner.gif" alt="PWRWORLD" width="468" height="120"></picture></a>
+      <p>Games, career modes and a dangerous amount of energy.</p></li>
+  </ul>
+
+  <section class="link" aria-labelledby="link-us">
+    <h2 id="link-us">Put us on your website</h2>
+    <p>Pick one, copy the code, paste it anywhere that takes HTML.</p>
+    <div class="pick">
+      <button type="button" data-f="gnr" data-w="88" data-h="31"><picture><source srcset="gnr.png" media="(prefers-reduced-motion: reduce)"><img src="gnr.gif" alt="The G&amp;R Show" width="176" height="62"></picture></button>
+      <button type="button" data-f="gnr-bleep" data-w="88" data-h="31"><picture><source srcset="gnr-bleep.png" media="(prefers-reduced-motion: reduce)"><img src="gnr-bleep.gif" alt="The G&amp;R Show, censored" width="176" height="62"></picture></button>
+      <button type="button" data-f="gnr-rudi" data-w="88" data-h="31"><picture><source srcset="gnr-rudi.png" media="(prefers-reduced-motion: reduce)"><img src="gnr-rudi.gif" alt="Call Blue Rudi" width="176" height="62"></picture></button>
+    </div>
+    <div class="pick">
+      <button type="button" data-f="gnr-banner" data-w="234" data-h="60"><picture><source srcset="gnr-banner.png" media="(prefers-reduced-motion: reduce)"><img src="gnr-banner.gif" alt="The G&amp;R Show banner" width="351" height="90"></picture></button>
+      <button type="button" data-f="gnr-bleep-banner" data-w="234" data-h="60"><picture><source srcset="gnr-bleep-banner.png" media="(prefers-reduced-motion: reduce)"><img src="gnr-bleep-banner.gif" alt="The G&amp;R Show, censored banner" width="351" height="90"></picture></button>
+      <button type="button" data-f="gnr-rudi-banner" data-w="234" data-h="60"><picture><source srcset="gnr-rudi-banner.png" media="(prefers-reduced-motion: reduce)"><img src="gnr-rudi-banner.gif" alt="Call Blue Rudi banner" width="351" height="90"></picture></button>
+    </div>
+    <label for="code">Code for the one you picked</label>
+    <textarea id="code" readonly rows="3" spellcheck="false"></textarea>
+    <button type="button" class="copy" id="copy">Copy code</button>
+  </section>
+
+  <p class="join">Got a show and want in? <a href="../discord/">Ask in the Discord</a>.</p>
+</main>
+<footer><p>Every show speaks for itself. We just like them.</p></footer>
+<script>
+(() => {
+  const go = document.getElementById("random"), code = document.getElementById("code"), copy = document.getElementById("copy"), all = [...document.querySelectorAll(".pick button")];
+  const spin = () => { go.href = RING[Math.floor(Math.random() * RING.length)]; };
+  spin(); addEventListener("pageshow", spin);
+  function pick(b) {
+    all.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    code.value = `<a href="https://gnrshow.com/"><img src="https://gnrshow.com/webring/${b.dataset.f}.gif" alt="The G&amp;R Show" width="${b.dataset.w}" height="${b.dataset.h}" style="image-rendering:pixelated"></a>`;
+    copy.textContent = "Copy code";
+  }
+  all.forEach(b => b.addEventListener("click", () => pick(b)));
+  pick(all[0]);
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code.value); copy.textContent = "Copied"; }
+    catch { code.select(); copy.textContent = "Press Ctrl+C"; }
+  });
+})();
+</script>
+</body>
+</html>

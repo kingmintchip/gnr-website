@@ -1,0 +1,29 @@
+@font-face { font-family: "Press Start"; src: url("fonts/press-start.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "VT323"; src: url("fonts/vt323.woff2") format("woff2"); font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a041c url("space.png") 0 0 / 512px 512px; image-rendering: pixelated; color: #f2eaff; font: 24px/1.25 "VT323", "Courier New", monospace; }
+a { color: #5ff5e6; } a:hover { color: #ff8ad6; }
+:focus-visible { outline: 3px solid #ffe14a; outline-offset: 3px; }
+header { background: #0d0626; border-bottom: 2px solid #7a5bd0; }
+header nav { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1060px; margin: auto; }
+header a { padding: 10px 16px; text-decoration: none; color: #a9c8ff; } header a:hover { background: #2a1560; color: #fff; }
+main { max-width: 1060px; margin: 28px auto; padding: 28px clamp(14px, 4vw, 36px) 36px; background: #0d0626f2; border: 2px solid #7a5bd0; box-shadow: 0 0 0 4px #0d0626; }
+h1, h2 { font-family: "Press Start", "Courier New", monospace; font-weight: 400; line-height: 1.5; margin: 0; text-align: center; text-wrap: balance; }
+h1 { font-size: clamp(20px, 3.4vw, 32px); color: #ffe14a; text-shadow: 3px 3px 0 #c21a7f; }
+h2 { font-size: clamp(16px, 2.2vw, 20px); color: #5ff5e6; }
+p { margin: 10px 0 0; } .intro, .ring, .join { text-align: center; }
+.ring { margin-top: 20px; }
+.ring a, .copy { display: inline-block; font: inherit; color: #14082e; background: #5ff5e6; border: 3px outset #b9fff7; padding: 8px 18px; text-decoration: none; cursor: pointer; }
+.ring a:hover, .copy:hover { background: #ffe14a; border-color: #fff3b0; color: #14082e; } .ring a:active, .copy:active { border-style: inset; }
+img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.shows { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 30px 34px; }
+.shows li { max-width: 468px; width: 100%; margin: 0 auto; } .shows a { display: block; } .shows a:hover { outline: 3px solid #ffe14a; }
+.shows img { width: 100%; }
+.shows li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.link { margin-top: 46px; padding-top: 30px; border-top: 2px dashed #7a5bd0; text-align: center; }
+.pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 18px; }
+.pick button { padding: 5px; background: none; border: 2px solid transparent; cursor: pointer; } .pick button[aria-pressed="true"] { border-color: #ffe14a; }
+.link label { display: block; margin-top: 18px; }
+textarea { width: min(100%, 720px); margin: 6px 0 10px; background: #05020f; color: #8dff9a; border: 2px inset #7a5bd0; font: 20px/1.25 "VT323", "Courier New", monospace; padding: 8px; resize: vertical; }
+.copy { display: block; margin: 0 auto; } .join { margin-top: 34px; }
+footer { text-align: center; padding: 0 16px 28px; text-shadow: 0 0 4px #000, 0 0 4px #000; }

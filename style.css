@@ -248,3 +248,9 @@ footer p { max-width: 75ch; }
 .gcp span span { display: block; color: var(--soft); font-size: 0.95rem; max-width: 34ch; }
 .gcp:hover strong { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
 @media (prefers-reduced-motion: reduce) { .gcp .orb::after, .iching g { animation: none; } }
+
+/* Sister show buttons, shown at twice their real size */
+.sisters .buttons { display: flex; flex-wrap: wrap; gap: 14px; margin: 1.75rem 0 1.25rem; }
+.sisters img { width: 176px; height: 62px; image-rendering: pixelated; }
+.sisters .buttons a:hover { outline: 3px solid var(--cyan); }
+@media (max-width: 560px) { .sisters .buttons { gap: 10px; } .sisters img { width: 132px; height: 46.5px; } }
