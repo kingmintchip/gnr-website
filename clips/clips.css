@@ -1,0 +1,14 @@
+.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2rem 1.75rem; margin-top: 2rem; }
+.clip { color: var(--text); text-decoration: none; }
+.clip img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: var(--raise); }
+.clip h3 { margin-top: 0.8rem; font-size: 1.15rem; line-height: 1.3; font-stretch: 100%; text-wrap: balance; }
+.clip:hover h3 { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 3px; }
+.clip p, .when { color: var(--soft); margin-top: 0.35rem; }
+.clip-page h1 { max-width: 24ch; text-wrap: balance; } .clip-page .back { margin: 0 0 0.75rem; }
+.clip-page .player { margin-top: 1.5rem; }
+.split { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 2.5rem 3.5rem; margin-top: 2.75rem; align-items: start; }
+.split article > p { max-width: 64ch; margin-top: 0.8rem; } .split .lead { margin-top: 0; color: var(--text); }
+.split h2 { font-size: 1.45rem; margin-top: 2rem; } .split aside { background: var(--deep); border-radius: 14px; padding: 1.4rem 1.5rem 1.6rem; }
+.split aside h2 { margin-top: 0; font-size: 1.2rem; } .split ul { list-style: none; margin: 0.9rem 0 0; padding: 0; } .split li + li { margin-top: 0.6rem; } .split aside p { margin-top: 1.2rem; color: var(--soft); }
+.more { margin-top: 4rem; padding: 0; } .more h2 { font-size: 1.8rem; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } .clip-page h1 { font-size: 2rem; } }
