@@ -1,0 +1,8 @@
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.75rem; margin-top: 2.5rem; max-width: 900px; }
+.tier { display: flex; flex-direction: column; align-items: flex-start; background: var(--deep); border: 3px solid var(--raise); border-radius: 18px; padding: 1.8rem 1.8rem 2rem; }
+.tier.yield { border-color: var(--pink); }
+.tier h2 { margin: 0; font-size: 1.7rem; }
+.tier .price { margin-top: 0.7rem; color: var(--soft); font-size: 1.15rem; } .tier .price b { color: var(--text); font-weight: 850; font-size: 3rem; line-height: 1; margin-right: 0.2rem; }
+.tier ul { margin: 1.2rem 0 1.8rem; padding-left: 1.2rem; } .tier li + li { margin-top: 0.4rem; } .tier li::marker { color: var(--cyan); }
+.tier .btn { margin-top: auto; } .tier.yield .btn { background: var(--pink); color: #2a0020; box-shadow: 0 4px 0 #a51f79; }
+.fine { margin-top: 1.75rem; color: var(--soft); max-width: 60ch; }
