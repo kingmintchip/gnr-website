@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="about.css?v=2">
 </head>
 <body class="about">
 <header class="wrap top">
@@ -589,8 +589,38 @@
     <h2 id="end-title">You skipped to the end</h2>
     <p id="end-text">The goose saw everything. Go back up and do it properly.</p>
     <p><a class="btn" href="#s1" id="end-link">Start again from section 1</a></p>
+    <p class="or">Or give up now and make it official.</p>
+    <p><button type="button" class="btn yield" id="yield">I yield</button></p>
+    <div class="wet" id="wet" hidden>
+      <img src="../assets/rudi.webp" alt="" width="96" height="96">
+      <div>
+        <p class="say" id="wet-say" role="status"></p>
+        <p class="row" id="wet-ask" hidden><button type="button" class="btn" id="signed">I printed it</button> <button type="button" class="btn alt" id="coward">I hit cancel</button></p>
+      </div>
+    </div>
   </section>
 </main>
+
+<!-- The only thing that prints after "I yield" -->
+<section class="deed" aria-hidden="true">
+  <img src="../assets/logo.png" alt="">
+  <h2>Certificate of Yielding</h2>
+  <p>I, the undersigned, have visited the About Us page of The G&amp;R Show, all 47,677 words of it, and I yield.</p>
+  <ol>
+    <li>I agree to everything, including the parts I scrolled past.</li>
+    <li>I recognize the goose as the party of the second part.</li>
+    <li>I accept that the vibes are load-bearing.</li>
+    <li>I understand that Tuesday is disputed.</li>
+    <li>I give up any claim to the decorative canoe.</li>
+    <li>I am signing in wet ink. How wet is between me and the pen.</li>
+  </ol>
+  <table>
+    <tr><td></td><td></td></tr><tr><th>The Yielder (wet signature)</th><th>Date (if Tuesday, see above)</th></tr>
+    <tr><td></td><td class="sig">01010010</td></tr><tr><th>Witness (a goose is acceptable)</th><th>Blue Rudi (already wet)</th></tr>
+  </table>
+  <p class="keep">Keep this on your refrigerator. Present it to nobody. This is a joke and not a contract.</p>
+  <p class="keep">gnrshow.com/about</p>
+</section>
 <footer>
   <div class="wrap">
     <nav aria-label="Elsewhere">
@@ -623,6 +653,30 @@
       const a = document.getElementById("end-link"); a.textContent = "Sign the guestbook"; a.href = "../guestbook/";
     }
   }
+  /* I yield. A website can't tell whether somebody really printed, so Rudi asks. */
+  const $ = id => document.getElementById(id), talk = text => { $("wet-say").textContent = text; };
+  let audio, voice, busy = false;
+  const speak = async text => {
+    talk(text);
+    try { voice = voice || import("../rudi3d/voice/rudi-voice.js"); const s = await (await voice).play(audio, text); await new Promise(r => setTimeout(r, s.seconds * 1000)); }
+    catch { await new Promise(r => setTimeout(r, 1500)); }
+  };
+  const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+  $("yield").addEventListener("click", async () => {
+    if (busy) return; busy = true;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+    $("wet").hidden = false; $("wet-ask").hidden = true; $("wet").scrollIntoView({ block: "nearest" });
+    await within(speak("I need a wet signature."), 5000);
+    document.body.classList.add("yielding");
+    try { print(); } catch {}
+    setTimeout(() => { $("wet-ask").hidden = false; talk("I need a wet signature. Did you print it? I will know."); $("wet").scrollIntoView({ block: "nearest" }); busy = false; }, 400);
+  });
+  $("signed").addEventListener("click", async () => {
+    $("wet-ask").hidden = true;
+    await within(speak("Your yield has been accepted. Welcome to the followership."), 5500);
+    location.href = "https://gnrshow.gumroad.com/";
+  });
+  $("coward").addEventListener("click", () => { $("wet-ask").hidden = true; speak("The goose is disappointed. The button is still there."); });
   addEventListener("scroll", look, { passive: true }); addEventListener("resize", look); look();
 })();
 </script>

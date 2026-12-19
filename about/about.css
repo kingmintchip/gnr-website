@@ -30,3 +30,27 @@
 .about .end h2 { margin-top: 0; }
 .about .end p { margin: 1rem auto 0; }
 @media (max-width: 560px) { .about .big { font-size: 1.2rem; } }
+
+/* I yield */
+.about .end .or { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--raise); color: var(--soft); }
+.about button.btn { border: 0; font: 750 1.0625rem/1.55 "Archivo", sans-serif; cursor: pointer; }
+.about .yield { background: var(--pink); color: #2a0020; box-shadow: 0 4px 0 #a51f79; font-size: 1.3rem; padding: 0.9rem 2rem; }
+.about .wet { display: flex; align-items: flex-start; gap: 1rem; margin: 2rem auto 0; max-width: 520px; text-align: left; }
+.about .wet[hidden], .about .row[hidden] { display: none; }
+.about .wet img { border-radius: 50%; flex: none; }
+.about .wet .say { margin: 0.4rem 0 0; padding: 0.8rem 1rem; background: #fffbd1; color: #16101f; border: 2px solid #16101f; border-radius: 4px 12px 12px 12px; font-size: 1.15rem; min-height: 3.2rem; }
+.about .wet .row { margin: 1rem 0 0; }
+.deed { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  body.yielding { background: #fff; color: #000; }
+  body.yielding > :not(.deed) { display: none !important; }
+  body.yielding .deed { display: block; padding: 0; color: #000; text-align: center; font: 13pt/1.5 Georgia, "Times New Roman", serif; }
+  .deed img { width: 30mm; margin: 0 auto 6mm; }
+  .about .deed h2 { margin: 0 0 6mm; font: 700 28pt/1.1 Georgia, "Times New Roman", serif; color: #000; }
+  .deed p { max-width: none; } .about .deed li { color: #000; margin-top: 2mm; }
+  .about .deed ol { text-align: left; margin: 6mm 8mm; }
+  .about .deed td { width: 50%; height: 20mm; border: 0; border-bottom: 1px solid #000; vertical-align: bottom; padding: 0; } .deed table { border-spacing: 10mm 0; border-collapse: separate !important; }
+  .deed th { font: 10pt Georgia, serif; text-align: left; padding-top: 1.5mm; } .deed .sig { font: italic 20pt Georgia, serif; }
+  .deed .keep { margin-top: 8mm; font-size: 10pt; } .deed .keep + .keep { margin-top: 1mm; }
+}
