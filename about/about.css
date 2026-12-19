@@ -23,6 +23,11 @@
 .about .real { margin-top: 2.25rem; padding: 1.4rem 1.5rem 1.6rem; background: var(--deep); border: 3px solid var(--cyan); border-radius: 14px; }
 .about .real h2 { margin: 0; font-size: 1.5rem; }
 .about .real p { margin-top: 0.8rem; }
+.about .hosts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 2.25rem 2.5rem; margin-top: 2.75rem; padding: 0; scroll-margin-top: 5rem; }
+.about .hosts h2 { margin: 0; font-size: 1.8rem; }
+.about .hosts .aka { margin-top: 0.45rem; color: var(--cyan); font-weight: 650; }
+.about .hosts p { margin-top: 0.8rem; }
+.about .hosts + .big { margin-top: 2.75rem; }
 .meter { position: sticky; top: 0; z-index: 5; background: var(--deep); padding-block: 0.6rem; font-size: 0.95rem; }
 .meter b { display: block; height: 6px; margin-top: 0.4rem; border-radius: 3px; background: var(--raise); overflow: hidden; }
 .meter i { display: block; width: 0; height: 100%; background: var(--pink); }
