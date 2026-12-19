@@ -31,6 +31,8 @@
 .about .end p { margin: 1rem auto 0; }
 @media (max-width: 560px) { .about .big { font-size: 1.2rem; } }
 
+.about .exhibit { margin: 1.5rem 0 0; padding: 1.2rem; overflow-x: auto; overflow-wrap: normal; background: var(--deep); border: 2px solid var(--raise); color: #ffe14a; font: 700 clamp(9px, 2.75vw, 18px)/1.15 Consolas, Menlo, "DejaVu Sans Mono", monospace; }
+
 /* I yield */
 .about .end .or { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--raise); color: var(--soft); }
 .about button.btn { border: 0; font: 750 1.0625rem/1.55 "Archivo", sans-serif; cursor: pointer; }
