@@ -6,3 +6,14 @@
 .tier ul { margin: 1.2rem 0 1.8rem; padding-left: 1.2rem; } .tier li + li { margin-top: 0.4rem; } .tier li::marker { color: var(--cyan); }
 .tier .btn { margin-top: auto; } .tier.yield .btn { background: var(--pink); color: #2a0020; box-shadow: 0 4px 0 #a51f79; }
 .fine { margin-top: 1.75rem; color: var(--soft); max-width: 60ch; }
+
+.tier.gold { grid-column: 1 / -1; flex-direction: row; align-items: stretch; gap: 1.75rem; border-color: #e8b93c; background: #1a1003; padding: 1.8rem; }
+.gold > div { flex: 1 1 0; } .gold h2 { color: #ffd95e; } .gold ul { margin-bottom: 1rem; } .gold li::marker { color: #ffd95e; }
+.gold .legal { color: #d8c79c; font-size: 0.92rem; }
+.beast { flex: 1.25 1 0; display: flex; align-items: flex-end; justify-content: center; position: relative; overflow: hidden; min-height: 320px; border-radius: 12px; color: #1d1000; text-decoration: none; box-shadow: 0 5px 0 #7a5610; }
+.beast::before { content: ""; position: absolute; inset: 0; background: url("hyperbeast.jpg") 50% 22% / cover; transition: transform 0.5s ease-out; }
+.beast:hover::before { transform: scale(1.06); } .beast:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a5610; }
+.beast:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.beast span { position: relative; width: 100%; padding: 0.8rem 1rem; text-align: center; background: linear-gradient(#ffe68a, #e8b93c); font-weight: 850; font-size: 1.4rem; line-height: 1.2; }
+@media (max-width: 720px) { .tier.gold { flex-direction: column; } .gold > div, .beast { flex: none; } .beast { width: 100%; min-height: 0; aspect-ratio: 1.15; } }
+@media (prefers-reduced-motion: reduce) { .beast::before { transition: none; } }
